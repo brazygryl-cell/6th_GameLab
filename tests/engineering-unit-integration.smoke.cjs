@@ -3,6 +3,8 @@ const vm = require('vm');
 
 const index = fs.readFileSync('index.html', 'utf8');
 const readme = fs.readFileSync('README.md', 'utf8');
+const css = fs.readFileSync('styles.css', 'utf8');
+const app = fs.readFileSync('app.js', 'utf8');
 const source = fs.readFileSync('engineering-data.js', 'utf8');
 const sandbox = { window: {} };
 vm.createContext(sandbox);
@@ -43,8 +45,13 @@ for (const phrase of ['Engineering Lab','Break it. Test it. Make it better.','Br
   if (!haystack.toLowerCase().includes(phrase.toLowerCase())) throw new Error(`Engineering site is missing: ${phrase}`);
 }
 
-for (const animatedFeature of ['engineering-city','city-bridge','city-car','skyline','crane']) {
+for (const animatedFeature of ['engineering-city','city-bridge','city-car','skyline','crane','city-wind','wind-turbine','bridge-water']) {
   if (!index.includes(animatedFeature)) throw new Error(`Animated homepage is missing ${animatedFeature}.`);
 }
+if (!css.includes('scaleX(-1)')) throw new Error('Vehicles should face the direction they travel.');
+if (!css.includes('waterMoveReverse')) throw new Error('Water should use layered opposing movement.');
+if (!app.includes("celebrate('timer')")) throw new Error('Timer completion should launch its full confetti burst.');
+if (!app.includes("sound('timer')")) throw new Error('Timer completion should play its dedicated sound.');
+if (!app.includes("TIME’S UP — TOOLS DOWN!")) throw new Error('Timer should show a clear completion message.');
 
 console.log('PASS: the site launches a complete seven-week Grade 6 engineering unit.');
