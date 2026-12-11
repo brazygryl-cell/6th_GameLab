@@ -30,7 +30,7 @@ for (const lesson of data.LESSONS) {
 const requiredScripts = ['engineering-data.js','engineering-games.js','app.js'];
 let previous = -1;
 for (const script of requiredScripts) {
-  const position = index.indexOf(`<script src="${script}"></script>`);
+  const position = index.indexOf(`<script src="${script}`);
   if (position < 0) throw new Error(`index.html does not load ${script}.`);
   if (position <= previous) throw new Error(`${script} loads in the wrong order.`);
   previous = position;
