@@ -1,16 +1,16 @@
 :root{
-  --ink:#17142d;--paper:#fffdf7;--violet:#7657ff;--hot:#ff4f91;--sun:#ffd84a;
-  --aqua:#56e0d0;--sky:#72c7ff;--lime:#a8ed6d;--orange:#ff9357;--danger:#ff5263;
-  --world:#7657ff;--world-soft:#eee9ff;--shadow:8px 8px 0 var(--ink);--radius:22px;
+  --ink:#171717;--paper:#fffdf2;--violet:#f5a000;--hot:#ff6a00;--sun:#ffd400;
+  --aqua:#43c7e5;--sky:#75d4f5;--lime:#9dde45;--orange:#ff7a00;--danger:#e53b25;
+  --world:#f5a000;--world-soft:#fff1bd;--shadow:8px 8px 0 var(--ink);--radius:22px;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
-body{margin:0;min-height:100vh;font-family:Inter,ui-rounded,"Arial Rounded MT Bold",Arial,sans-serif;color:var(--ink);background:#efeaff;background-image:radial-gradient(#ffffff 1.4px,transparent 1.4px);background-size:22px 22px}
+body{margin:0;min-height:100vh;font-family:Inter,ui-rounded,"Arial Rounded MT Bold",Arial,sans-serif;color:var(--ink);background:#fff6cc;background-image:repeating-linear-gradient(135deg,rgba(255,212,0,.14) 0 18px,transparent 18px 36px);background-size:52px 52px}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:5px solid #00a8ff;outline-offset:4px}
 .skip-link{position:fixed;left:12px;top:-80px;background:#fff;color:#000;padding:14px 18px;border:3px solid #000;z-index:9999}.skip-link:focus{top:12px}
-.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px clamp(16px,3vw,38px);background:var(--ink);color:#fff;border-bottom:5px solid #fff;box-shadow:0 6px 0 rgba(23,20,45,.18)}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px clamp(16px,3vw,38px);background:repeating-linear-gradient(135deg,#171717 0 28px,#262626 28px 56px);color:#fff;border-bottom:7px solid var(--sun);box-shadow:0 6px 0 rgba(23,20,45,.18)}
 .brand{display:flex;align-items:center;gap:12px;border:0;background:transparent;color:#fff;text-align:left;padding:0}.brand-mark{display:grid;place-items:center;width:48px;height:48px;background:var(--sun);color:var(--ink);border:3px solid #fff;border-radius:14px;transform:rotate(-4deg);font-size:1.6rem}.brand small{display:block;color:var(--aqua);font-size:.65rem;font-weight:900;letter-spacing:1.5px}.brand strong{display:block;font-size:1.55rem;letter-spacing:.5px}
 .top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}.top-actions button,.lesson-tools button{border:2px solid #fff;background:#292541;color:#fff;border-radius:999px;padding:9px 13px;font-weight:900}.top-actions button:hover,.lesson-tools button:hover{background:var(--sun);color:var(--ink)}
 .status-pill{display:flex;align-items:center;gap:8px;border:2px solid #5c567b;border-radius:999px;padding:8px 12px;font-size:.72rem;font-weight:900;letter-spacing:.6px}.status-dot{width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime);animation:pulse 1.8s infinite}
@@ -137,3 +137,18 @@ body.presentation .topbar{display:none}body.presentation main{width:98vw;margin:
 @media(max-width:1000px){.unit-dashboard{grid-template-columns:1fr 1fr}}
 @media(max-width:1050px){.hero{grid-template-columns:1fr}.engineering-city{min-height:460px}}
 @media(max-width:560px){.unit-dashboard{grid-template-columns:1fr}.engineering-city{min-height:420px}.crane{transform:scale(.75);transform-origin:top left}.skyline{padding:0 5px;transform:scale(.82);transform-origin:bottom}.city-badge{display:none}.engineering-city .speech-bubble{max-width:195px}.building-five{display:none}}
+
+/* Construction-zone home refresh */
+.hero{background:linear-gradient(135deg,#fffdf4 0 52%,#ffd400 52% 54%,#fff1bd 54%)}
+.hero:after{content:"CAUTION • CREATIVE MINDS AT WORK • CAUTION • CREATIVE MINDS AT WORK";position:absolute;z-index:1;left:-45px;top:24px;width:560px;padding:5px 0;background:var(--sun);border-block:3px solid var(--ink);font-size:.62rem;font-weight:1000;letter-spacing:1.2px;text-align:center;transform:rotate(-4deg)}
+.engineering-city{background:linear-gradient(#8edcf5 0 58%,#d5f5ff 58% 62%,#239bbd 62% 100%)}
+.city-wind{position:absolute;z-index:2;left:-150px;display:grid;gap:8px;animation:windGust 6s linear infinite}.wind-one{top:102px}.wind-two{top:175px;animation-delay:-3.4s;animation-duration:8s}.city-wind i{display:block;width:120px;height:8px;border-top:4px solid rgba(255,255,255,.9);border-radius:50%}.city-wind i:nth-child(2){width:82px;margin-left:35px}.city-wind i:nth-child(3){width:55px;margin-left:12px}
+.wind-turbine{position:absolute;z-index:3;right:108px;top:104px;width:62px;height:172px}.turbine-pole{position:absolute;left:28px;top:29px;width:8px;height:143px;border:3px solid var(--ink);background:#f4f4f4}.turbine-blades{position:absolute;z-index:2;left:0;top:0;color:#fff;font-size:4rem;line-height:1;filter:drop-shadow(2px 2px 0 var(--ink));animation:spin 2.4s linear infinite}
+.building-one{background:#ff7a00}.building-two{background:#555}.building-three{background:#f5a000}.building-four{background:#333}.building-five{background:#e84c22}
+.crane-load{background:repeating-linear-gradient(135deg,var(--sun) 0 8px,var(--ink) 8px 16px);color:#fff}
+.bridge-road{background:repeating-linear-gradient(90deg,#292929 0 42px,var(--sun) 42px 62px,#292929 62px 104px)}.bridge-tower{background:var(--sun)}.bridge-tower:before{background:#ff7a00}.bridge-cable{border-top-color:#ff7a00}
+.bridge-water{top:119px;height:62px;overflow:hidden;background:repeating-radial-gradient(ellipse at 50% 0,#baf5ff 0 7px,#43c7e5 8px 16px,#168fb2 17px 24px);background-size:48px 30px;animation:waterMove 1.8s linear infinite,waterBob 2.4s ease-in-out infinite}.bridge-water:after{content:"";position:absolute;inset:15px -60px -10px;background:repeating-radial-gradient(ellipse at 50% 0,rgba(255,255,255,.85) 0 5px,transparent 6px 18px);background-size:36px 20px;animation:waterMoveReverse 2.2s linear infinite}
+.city-car{filter:drop-shadow(-2px 3px 0 var(--ink));transform:scaleX(-1)}
+.timer-done{color:var(--ink);text-shadow:4px 4px 0 var(--sun);animation:timerAlarm .55s ease-in-out 3}.timer-card:has(.timer-done){background:repeating-linear-gradient(135deg,#fff 0 22px,#fff4bc 22px 44px);box-shadow:14px 14px 0 #ff7a00}
+.timer-confetti{width:18px;height:28px;border:2px solid var(--ink);animation-duration:2.7s;animation-timing-function:cubic-bezier(.15,.65,.25,1)}.timer-confetti:nth-child(3n){width:25px;height:10px}.timer-confetti:nth-child(5n){border-radius:50%}
+@keyframes windGust{0%{left:-150px;opacity:0}12%,75%{opacity:.9}100%{left:110%;opacity:0}}@keyframes waterMoveReverse{to{background-position:-36px 0}}@keyframes waterBob{50%{transform:translateY(5px)}}@keyframes carDrive{from{left:-85px;transform:scaleX(-1)}to{left:110%;transform:scaleX(-1)}}@keyframes timerAlarm{50%{transform:scale(1.08) rotate(-1deg)}}
