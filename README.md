@@ -1,22 +1,22 @@
-# 6th Game Lab: Worlds in Progress
+# Grade 6 Engineering Design Lab: Build Boldly
 
-An interactive, projector-first 6th-grade STEM unit for Ms. CJ. Thirty daily lessons move from game-design foundations into a cumulative HTML, CSS, and JavaScript browser-game project.
+An interactive, projector-first 6th-grade STEM unit for Ms. CJ. Thirty-five daily lessons turn the classroom into an engineering studio filled with experiments, bridge testing, independent invention, and evidence-based redesign.
 
 ## What is included
 
-- 30 complete daily lessons from November 9 through December 23
-- A playable example for every day
+- 35 complete daily lessons across seven flexible weeks
+- A playful engineering simulation and physical experiment or build challenge every day
 - Presentation mode, timers, keyboard shortcuts, and teacher notes
 - Built-in large text, high contrast, reduced motion, captions, and sound controls
 - Notebook/low-tech alternatives for limited Chromebook access
 
-## Final Technology project
+## Unit arc
 
-From November 30 through December 18, every student develops a browser game from the same shared skeleton. The base already includes Arrow-key movement, arena boundaries, a collectible and score, a hazard and lives system, win and lose conditions, feedback, and restart. Students customize the theme and presentation while completing the same daily checkpoints for code comprehension, mechanics, debugging, accessibility, balance, playtesting, and revision.
+Week 1 introduces civil, structural, mechanical, biomedical, environmental, aerospace, electrical, computer, chemical/materials, and industrial engineering. Week 2 uses rapid investigations to make forces, materials, geometry, and fair testing visible. Week 3 prepares students for structural design through bridge-type, arch, beam, truss, blueprint, and proposal challenges.
 
-Students work in one complete HTML file containing HTML, CSS, and JavaScript. Lessons continue to use [HTML Online Viewer](https://html.onlineviewer.net/) so no Scratch access, installation, framework, or account is required.
+Week 4 is a team bridge project with rotating roles, a controlled preliminary load test, failure analysis, one focused redesign, and a championship that values strength, efficiency, evidence, and teamwork. Weeks 5–7 guide each student through a user-centered independent project: problem research, criteria and constraints, idea generation, blueprinting, Version 1, repeated testing, graphing, Version 2, A/B comparison, optimization, expo, and reflection.
 
-December 21–23 is reserved for final quality assurance, submission, a class arcade, creator presentations, and reflection. After winter break, Intro to STEM transitions from Technology into Engineering.
+The web experience is a teacher-facing lesson launcher, not a replacement for hands-on materials. Every simulation points into a physical experiment, design notebook entry, team build, or independent prototype test.
 
 ## Run locally
 

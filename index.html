@@ -4,21 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#15132b">
-  <title>Game Lab — Worlds in Progress</title>
+  <title>Engineering Design Lab — Build Boldly</title>
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="showcase-week1.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to lesson</a>
   <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
 
   <header class="topbar">
-    <button class="brand" id="homeBtn" aria-label="Game Lab home">
+    <button class="brand" id="homeBtn" aria-label="Engineering Lab home">
       <span class="brand-mark" aria-hidden="true">✦</span>
-      <span><small>MS. CJ • 6TH GRADE STEM</small><strong>GAME LAB</strong></span>
+      <span><small>MS. CJ • 6TH GRADE STEM</small><strong>ENGINEERING LAB</strong></span>
     </button>
     <div class="top-actions">
-      <div class="status-pill"><span class="status-dot"></span><span>IMAGINATION ONLINE</span></div>
+      <div class="status-pill"><span class="status-dot"></span><span>BUILD MODE: ON</span></div>
       <button id="teacherBtn">⌁ Teacher</button>
       <button id="accessBtn">◐ Access</button>
       <button id="presentBtn">⛶ Present</button>
@@ -29,32 +28,53 @@
     <section class="screen active" id="homeScreen" aria-labelledby="homeTitle">
       <div class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">WORLD 00 // THE DOOR IS OPEN</p>
-          <h1 id="homeTitle">Your ideas are not waiting to be “good enough.”</h1>
-          <p class="hero-lede">They are waiting for you to test them. Start with one shared HTML, CSS, and JavaScript skeleton. Build the rules, customize the world, fix the bugs, and ship a browser game that is truly yours.</p>
+          <p class="eyebrow">ENGINEERING HQ // PROBLEMS WANTED</p>
+          <h1 id="homeTitle">Break it. Test it. Make it better.</h1>
+          <p class="hero-lede">Welcome to seven weeks of tiny experiments, dramatic failures, bridge battles, wild ideas, and real redesign. Engineers do not wait for perfect—they build evidence.</p>
           <div class="hero-actions">
-            <button class="primary-btn" id="enterLabBtn">ENTER THE LAB <span>→</span></button>
+            <button class="primary-btn" id="enterLabBtn">START BUILDING <span>→</span></button>
             <button class="secondary-btn" id="todayBtn">OPEN TODAY’S LESSON</button>
           </div>
           <div class="promise-row" aria-label="Game Lab promises">
-            <span>CODE IT</span><span>TEST IT</span><span>SHIP IT</span>
+            <span>IMAGINE IT</span><span>BUILD IT</span><span>BREAK IT BETTER</span>
           </div>
         </div>
-        <div class="pixel-stage" aria-label="Pixel, your Game Lab guide">
-          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-          <div class="pixel-character" aria-hidden="true">
-            <span class="antenna"></span><span class="eye eye-left"></span><span class="eye eye-right"></span><span class="mouth"></span>
+        <div class="pixel-stage engineering-city" aria-label="Animated engineering city with a bridge, moving cars, skyscrapers, and a crane">
+          <div class="city-sun" aria-hidden="true"></div>
+          <div class="city-cloud cloud-one" aria-hidden="true">☁</div>
+          <div class="city-cloud cloud-two" aria-hidden="true">☁</div>
+          <div class="crane" aria-hidden="true"><i class="crane-mast"></i><i class="crane-arm"></i><i class="crane-cable"></i><i class="crane-load">▦</i></div>
+          <div class="skyline" aria-hidden="true">
+            <i class="building building-one"><b></b><b></b><b></b><b></b></i>
+            <i class="building building-two"><b></b><b></b><b></b><b></b><b></b><b></b></i>
+            <i class="building building-three"><b></b><b></b><b></b><b></b></i>
+            <i class="building building-four"><b></b><b></b><b></b><b></b><b></b><b></b></i>
+            <i class="building building-five"><b></b><b></b><b></b><b></b></i>
           </div>
-          <div class="speech-bubble"><strong>PIXEL SAYS:</strong><br>Nothing here starts perfect. That is what makes it yours.</div>
+          <div class="city-bridge" aria-hidden="true">
+            <i class="bridge-tower tower-left"></i><i class="bridge-tower tower-right"></i>
+            <i class="bridge-cable cable-left"></i><i class="bridge-cable cable-right"></i>
+            <i class="bridge-road"></i><i class="bridge-water"></i>
+            <span class="city-car car-one">🚗</span><span class="city-car car-two">🚕</span><span class="city-car car-three">🚌</span>
+          </div>
+          <div class="city-badge" aria-hidden="true"><span>⚙</span><strong>DESIGN CITY</strong><small>Powered by questions</small></div>
+          <div class="speech-bubble"><strong>RIVET SAYS:</strong><br>If it failed, congratulations—you collected data.</div>
         </div>
       </div>
+
+      <section class="unit-dashboard" aria-label="Engineering unit at a glance">
+        <article class="dashboard-card eq-card"><span>ESSENTIAL QUESTION</span><strong>How do engineers use science, creativity, and evidence to solve real problems?</strong></article>
+        <article class="dashboard-card"><span>GROUP QUEST</span><strong>Bridge Battle</strong><small>Blueprint • build • load test • redesign • championship</small></article>
+        <article class="dashboard-card"><span>SOLO QUEST</span><strong>Independent Invention</strong><small>User research • prototype • A/B test • expo</small></article>
+        <article class="dashboard-card"><span>STANDARDS</span><strong>MS-ETS1-1–4</strong><small>8.2.8.ED.1–7 • criteria • models • testing • iteration</small></article>
+      </section>
 
       <div class="world-preview" id="worldPreview"></div>
     </section>
 
     <section class="screen" id="mapScreen" aria-labelledby="mapTitle">
       <div class="screen-heading">
-        <div><p class="eyebrow">CHOOSE A PORTAL</p><h2 id="mapTitle">The World Map</h2><p>Every stop adds a tool to your designer toolkit.</p></div>
+        <div><p class="eyebrow">CHOOSE A CHALLENGE</p><h2 id="mapTitle">The Build Map</h2><p>Every stop adds evidence, skills, and a new reason to say “what if?”</p></div>
         <button class="secondary-btn" id="mapHomeBtn">← HOME</button>
       </div>
       <div class="world-tabs" id="worldTabs" role="tablist" aria-label="Unit worlds"></div>
@@ -63,7 +83,7 @@
 
     <section class="screen" id="lessonScreen" aria-labelledby="lessonTitle">
       <div class="lesson-topline">
-        <button class="secondary-btn compact" id="backToMapBtn">← WORLD MAP</button>
+        <button class="secondary-btn compact" id="backToMapBtn">← BUILD MAP</button>
         <div class="lesson-identity"><span id="lessonDate"></span><strong id="lessonTopic"></strong></div>
         <div class="lesson-tools"><button id="timerBtn">◷ 3:00</button><button id="resetGameBtn">↻ Reset Game</button></div>
       </div>
@@ -87,7 +107,7 @@
   </main>
 
   <aside class="drawer" id="teacherDrawer" aria-labelledby="teacherTitle" aria-hidden="true">
-    <div class="drawer-head"><div><p class="eyebrow">FOR MS. CJ</p><h2 id="teacherTitle">Teacher Console</h2></div><button class="close-drawer" data-close="teacherDrawer" aria-label="Close teacher console">×</button></div>
+      <div class="drawer-head"><div><p class="eyebrow">FOR MS. CJ</p><h2 id="teacherTitle">Mission Control</h2></div><button class="close-drawer" data-close="teacherDrawer" aria-label="Close teacher console">×</button></div>
     <div id="teacherContent"></div>
     <div class="shortcut-card"><h3>Keyboard shortcuts</h3><p><kbd>←</kbd>/<kbd>→</kbd> sections · <kbd>T</kbd> teacher · <kbd>A</kbd> access · <kbd>F</kbd> present · <kbd>R</kbd> reset game</p></div>
   </aside>
@@ -109,12 +129,8 @@
   </div>
 
   <div class="live-region" id="liveRegion" aria-live="polite"></div>
-  <script src="lessons.js"></script>
-  <script src="html-project.js"></script>
-  <script src="games.js"></script>
-  <script src="showcase-week1.js"></script>
-  <script src="prototype-friday.js"></script>
-  <script src="showcase-week2.js"></script>
+  <script src="engineering-data.js"></script>
+  <script src="engineering-games.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -41,7 +41,7 @@
   function todayIndex(){const now=new Date();const mon=now.getUTCMonth()===10?'NOV':now.getUTCMonth()===11?'DEC':'';const target=`${mon} ${now.getUTCDate()}`;const i=LESSONS.findIndex(l=>l.date.includes(target));return i>=0?i:0;}
   function openLesson(i){lessonIndex=i;sectionIndex=0;applyWorld(currentLesson().world);renderLesson();showScreen('#lessonScreen');}
 
-  const sectionTitles={bell:"Start with what you already notice.",mission:"Today’s mission has a reason.",vocab:"Use the language designers use.",model:"Watch the thinking—not just the clicks.",game:"Play the idea before you build it.",wedo:"Let’s reason through it together.",youdo:"Now make the idea yours.",cfu:"Show what you understand right now.",exit:"Name the learning before you leave."};
+  const sectionTitles={bell:"Fire up your engineering brain.",mission:"Today’s mission has a reason.",vocab:"Add the words engineers use.",model:"Watch the evidence—not just the result.",game:"Run a fast simulation before the real build.",wedo:"Crew up and test the thinking.",youdo:"Build it. Break it. Learn from it.",cfu:"Show what the evidence means.",exit:"Log the learning before you leave."};
   sectionTitles.hardgame="Now prove the prototype can survive hard mode.";
   function lessonSections(lesson=currentLesson()){
     if(!lesson.hardGame)return LESSON_SECTIONS;
@@ -184,7 +184,7 @@
   function prevSection(){if(sectionIndex>0){sectionIndex--;renderLesson();}}
 
   function renderTeacher(){
-    const l=currentLesson();$("#teacherContent").innerHTML=`<div class="teacher-section"><h3>Today at a glance</h3><p><strong>${l.date}: ${l.topic}</strong></p><p>${l.purpose}</p></div><div class="teacher-section"><h3>Materials</h3><p>${l.materials}</p></div><div class="teacher-section"><h3>Teacher move</h3><p>${l.teacher}</p></div><div class="teacher-section"><h3>Listen and look for</h3><p>${l.lookFor}</p></div><div class="teacher-section"><h3>Accessible fallback</h3><p>${l.lowTech}</p></div>`;
+    const l=currentLesson();$("#teacherContent").innerHTML=`<div class="teacher-section standards-panel"><h3>Board-ready</h3><p><strong>EQ:</strong> How do engineers use science, creativity, and evidence to solve real problems?</p><p><strong>I CAN:</strong> ${l.mission.replace(/^I can /i,'')}</p><p><strong>STANDARDS:</strong> MS-ETS1-1–4 • 8.2.8.ED.1–7</p></div><div class="teacher-section"><h3>Today at a glance</h3><p><strong>${l.date}: ${l.topic}</strong></p><p>${l.purpose}</p></div><div class="teacher-section"><h3>Materials</h3><p>${l.materials}</p></div><div class="teacher-section"><h3>Teacher move</h3><p>${l.teacher}</p></div><div class="teacher-section"><h3>Listen and look for</h3><p>${l.lookFor}</p></div><div class="teacher-section"><h3>Accessible fallback</h3><p>${l.lowTech}</p></div>`;
   }
   function openDrawer(id){closeDrawers();const d=$(id);d.classList.add('open');d.setAttribute('aria-hidden','false');$("#drawerScrim").hidden=false;setTimeout(()=>d.querySelector('button').focus(),30);}
   function closeDrawers(){$$('.drawer').forEach(d=>{d.classList.remove('open');d.setAttribute('aria-hidden','true');});$("#drawerScrim").hidden=true;}
