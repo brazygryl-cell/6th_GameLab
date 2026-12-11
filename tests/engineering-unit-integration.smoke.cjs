@@ -43,4 +43,8 @@ for (const phrase of ['Engineering Lab','Break it. Test it. Make it better.','Br
   if (!haystack.toLowerCase().includes(phrase.toLowerCase())) throw new Error(`Engineering site is missing: ${phrase}`);
 }
 
+for (const animatedFeature of ['engineering-city','city-bridge','city-car','skyline','crane']) {
+  if (!index.includes(animatedFeature)) throw new Error(`Animated homepage is missing ${animatedFeature}.`);
+}
+
 console.log('PASS: the site launches a complete seven-week Grade 6 engineering unit.');
