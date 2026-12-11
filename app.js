@@ -11,11 +11,16 @@
 
   function sound(kind="click"){
     if(!settings.sound)return;
-    try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const notes=kind==="success"?[520,660,820]:kind==="error"?[180,130]:[340];notes.forEach((freq,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=kind==="error"?"sawtooth":"square";o.frequency.value=freq;g.gain.setValueAtTime(.035,audioCtx.currentTime+i*.09);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+i*.09+.1);o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+i*.09);o.stop(audioCtx.currentTime+i*.09+.11);});}catch(e){}
+    try{
+      audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+      const profiles={click:{notes:[220,330],type:"triangle",gap:.045,length:.09,gain:.035},success:{notes:[392,523,659],type:"sine",gap:.1,length:.24,gain:.055},error:{notes:[196,147],type:"sawtooth",gap:.12,length:.16,gain:.035},timer:{notes:[392,523,659,784],type:"triangle",gap:.16,length:.38,gain:.075}};
+      const profile=profiles[kind]||profiles.click;
+      profile.notes.forEach((freq,i)=>{const start=audioCtx.currentTime+i*profile.gap,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=profile.type;o.frequency.setValueAtTime(freq,start);if(kind==="timer")o.frequency.linearRampToValueAtTime(freq*1.04,start+profile.length);g.gain.setValueAtTime(profile.gain,start);g.gain.exponentialRampToValueAtTime(.001,start+profile.length);o.connect(g);g.connect(audioCtx.destination);o.start(start);o.stop(start+profile.length);});
+    }catch(e){}
   }
-  function celebrate(){
-    if(settings.reducedMotion)return;const layer=$("#confettiLayer"),colors=["#ff4f91","#ffd84a","#56e0d0","#7657ff","#a8ed6d"];
-    for(let i=0;i<36;i++){const p=document.createElement("i");p.className="confetti";p.style.setProperty("--x",`${Math.random()*100}%`);p.style.setProperty("--c",colors[i%colors.length]);p.style.animationDelay=`${Math.random()*.45}s`;layer.appendChild(p);setTimeout(()=>p.remove(),2200);}
+  function celebrate(mode="regular"){
+    if(settings.reducedMotion)return;const layer=$("#confettiLayer"),timerFinish=mode==="timer",colors=timerFinish?["#ffd400","#171717","#ff7a00","#fffdf2","#43c7e5"]:["#ff6a00","#ffd400","#43c7e5","#f5a000","#9dde45"],count=timerFinish?110:40;
+    for(let i=0;i<count;i++){const p=document.createElement("i");p.className=`confetti${timerFinish?' timer-confetti':''}`;p.style.setProperty("--x",`${Math.random()*100}%`);p.style.setProperty("--c",colors[i%colors.length]);p.style.setProperty("--r",`${Math.random()*180-90}deg`);p.style.animationDelay=`${Math.random()*(timerFinish?.8:.45)}s`;layer.appendChild(p);setTimeout(()=>p.remove(),timerFinish?3600:2200);}
   }
   const gameApi={sound,celebrate,announce};
 
@@ -200,9 +205,9 @@
   function renderTimer(){$("#timerDisplay").textContent=formatTime(timerSeconds);$("#timerBtn").textContent=`◷ ${formatTime(timerSeconds)}`;}
   function openTimer(){$("#timerOverlay").hidden=false;renderTimer();$("#timerStartBtn").focus();}
   function closeTimer(){$("#timerOverlay").hidden=true;}
-  function startTimer(){if(timerHandle)return;$("#timerStartBtn").textContent='PAUSE';timerHandle=setInterval(()=>{timerSeconds--;renderTimer();if(timerSeconds<=0){clearInterval(timerHandle);timerHandle=null;$("#timerStartBtn").textContent='START';sound('success');celebrate();announce('Timer complete.');}},1000);}
+  function startTimer(){if(timerHandle)return;$("#timerTitle").textContent='Time to make something happen.';$("#timerDisplay").classList.remove('timer-done');$("#timerStartBtn").textContent='PAUSE';timerHandle=setInterval(()=>{timerSeconds--;renderTimer();if(timerSeconds<=0){clearInterval(timerHandle);timerHandle=null;$("#timerStartBtn").textContent='START';$("#timerTitle").textContent="TIME’S UP — TOOLS DOWN!";$("#timerDisplay").classList.add('timer-done');sound('timer');celebrate('timer');announce('Time is up. Tools down.');}},1000);}
   function pauseTimer(){clearInterval(timerHandle);timerHandle=null;$("#timerStartBtn").textContent='START';}
-  function resetTimer(){pauseTimer();timerSeconds=timerInitial;renderTimer();}
+  function resetTimer(){pauseTimer();timerSeconds=timerInitial;$("#timerTitle").textContent='Time to make something happen.';$("#timerDisplay").classList.remove('timer-done');renderTimer();}
 
   function bind(){
     $("#homeBtn").addEventListener('click',()=>showScreen('#homeScreen'));$("#enterLabBtn").addEventListener('click',()=>openMap('all'));$("#todayBtn").addEventListener('click',()=>openLesson(todayIndex()));$("#mapHomeBtn").addEventListener('click',()=>showScreen('#homeScreen'));$("#backToMapBtn").addEventListener('click',()=>openMap(currentLesson().world));
