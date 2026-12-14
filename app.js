@@ -2,6 +2,7 @@
   const {WORLDS,LESSONS,LESSON_SECTIONS}=window.GameLabData;
   const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
   let lessonIndex=0,sectionIndex=0,activeWorld="all",audioCtx=null;
+  let constructionAudio=null,constructionTimer=null;
   let timerSeconds=180,timerInitial=180,timerHandle=null;
   const settings=Object.assign({largeText:false,highContrast:false,reducedMotion:false,sound:true},JSON.parse(localStorage.getItem("gameLabSettings")||"{}"));
 
@@ -11,11 +12,57 @@
 
   function sound(kind="click"){
     if(!settings.sound)return;
-    try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const notes=kind==="success"?[520,660,820]:kind==="error"?[180,130]:[340];notes.forEach((freq,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=kind==="error"?"sawtooth":"square";o.frequency.value=freq;g.gain.setValueAtTime(.035,audioCtx.currentTime+i*.09);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+i*.09+.1);o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+i*.09);o.stop(audioCtx.currentTime+i*.09+.11);});}catch(e){}
+    try{
+      audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+      const profiles={click:{notes:[220,330],type:"triangle",gap:.045,length:.09,gain:.035},success:{notes:[392,523,659],type:"sine",gap:.1,length:.24,gain:.055},error:{notes:[196,147],type:"sawtooth",gap:.12,length:.16,gain:.035},timer:{notes:[392,523,659,784],type:"triangle",gap:.16,length:.38,gain:.075}};
+      const profile=profiles[kind]||profiles.click;
+      profile.notes.forEach((freq,i)=>{const start=audioCtx.currentTime+i*profile.gap,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=profile.type;o.frequency.setValueAtTime(freq,start);if(kind==="timer")o.frequency.linearRampToValueAtTime(freq*1.04,start+profile.length);g.gain.setValueAtTime(profile.gain,start);g.gain.exponentialRampToValueAtTime(.001,start+profile.length);o.connect(g);g.connect(audioCtx.destination);o.start(start);o.stop(start+profile.length);});
+    }catch(e){}
   }
-  function celebrate(){
-    if(settings.reducedMotion)return;const layer=$("#confettiLayer"),colors=["#ff4f91","#ffd84a","#56e0d0","#7657ff","#a8ed6d"];
-    for(let i=0;i<36;i++){const p=document.createElement("i");p.className="confetti";p.style.setProperty("--x",`${Math.random()*100}%`);p.style.setProperty("--c",colors[i%colors.length]);p.style.animationDelay=`${Math.random()*.45}s`;layer.appendChild(p);setTimeout(()=>p.remove(),2200);}
+  function constructionTone({frequency=220,length=.12,gain=.03,type='square',delay=0,slide=null}={}){
+    if(!audioCtx||!constructionAudio)return;
+    const start=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type;o.frequency.setValueAtTime(frequency,start);if(slide)o.frequency.exponentialRampToValueAtTime(slide,start+length);
+    g.gain.setValueAtTime(.001,start);g.gain.exponentialRampToValueAtTime(gain,start+.015);g.gain.exponentialRampToValueAtTime(.001,start+length);
+    o.connect(g);g.connect(constructionAudio.master);o.start(start);o.stop(start+length+.03);
+  }
+  function scheduleConstructionSounds(){
+    if(!constructionAudio)return;
+    const pattern=Math.random();
+    if(pattern<.52){
+      constructionTone({frequency:780,length:.08,gain:.028,type:'square',slide:190});
+      constructionTone({frequency:620,length:.06,gain:.018,type:'square',delay:.11,slide:170});
+    }else{
+      constructionTone({frequency:880,length:.13,gain:.022,type:'sine'});
+      constructionTone({frequency:880,length:.13,gain:.022,type:'sine',delay:.28});
+    }
+    constructionTimer=setTimeout(scheduleConstructionSounds,2300+Math.random()*3000);
+  }
+  function updateConstructionSoundButton(){
+    const button=$("#siteSoundBtn"),status=$("#siteSoundStatus");if(!button)return;
+    const playing=Boolean(constructionAudio);button.setAttribute('aria-pressed',String(playing));button.disabled=!settings.sound;
+    button.innerHTML=playing?'<span aria-hidden="true">■</span> STOP SITE SOUNDS':'<span aria-hidden="true">▶</span> CONSTRUCTION SOUNDS';
+    if(status)status.textContent=!settings.sound?'Sound is off in Access Controls.':playing?'Playing: machinery, hammering, and safety beeps.':'Optional soundscape: machinery, hammering, and safety beeps.';
+  }
+  function startConstructionAmbience(){
+    if(constructionAudio||!settings.sound)return;
+    try{
+      audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume?.();
+      const master=audioCtx.createGain(),rumble=audioCtx.createOscillator(),filter=audioCtx.createBiquadFilter(),rumbleGain=audioCtx.createGain();
+      master.gain.value=.7;filter.type='lowpass';filter.frequency.value=145;rumble.type='sawtooth';rumble.frequency.value=54;rumbleGain.gain.value=.025;
+      rumble.connect(filter);filter.connect(rumbleGain);rumbleGain.connect(master);master.connect(audioCtx.destination);rumble.start();
+      constructionAudio={master,rumble};scheduleConstructionSounds();updateConstructionSoundButton();announce('Construction soundscape started.');
+    }catch(error){announce('Construction sounds are not available in this browser.');}
+  }
+  function stopConstructionAmbience(){
+    if(constructionTimer){clearTimeout(constructionTimer);constructionTimer=null;}
+    if(constructionAudio){try{constructionAudio.rumble.stop();constructionAudio.master.disconnect();}catch(error){}constructionAudio=null;}
+    updateConstructionSoundButton();
+  }
+  function toggleConstructionAmbience(){if(constructionAudio){stopConstructionAmbience();announce('Construction soundscape stopped.');}else startConstructionAmbience();}
+  function celebrate(mode="regular"){
+    if(settings.reducedMotion)return;const layer=$("#confettiLayer"),timerFinish=mode==="timer",colors=timerFinish?["#ffd400","#171717","#ff7a00","#fffdf2","#43c7e5"]:["#ff6a00","#ffd400","#43c7e5","#f5a000","#9dde45"],count=timerFinish?110:40;
+    for(let i=0;i<count;i++){const p=document.createElement("i");p.className=`confetti${timerFinish?' timer-confetti':''}`;p.style.setProperty("--x",`${Math.random()*100}%`);p.style.setProperty("--c",colors[i%colors.length]);p.style.setProperty("--r",`${Math.random()*180-90}deg`);p.style.animationDelay=`${Math.random()*(timerFinish?.8:.45)}s`;layer.appendChild(p);setTimeout(()=>p.remove(),timerFinish?3600:2200);}
   }
   const gameApi={sound,celebrate,announce};
 
@@ -191,26 +238,27 @@
 
   function applySettings(){
     document.body.classList.toggle('large-text',settings.largeText);document.body.classList.toggle('high-contrast',settings.highContrast);document.body.classList.toggle('reduced-motion',settings.reducedMotion);
-    $$('.toggle-control').forEach(b=>b.setAttribute('aria-pressed',String(settings[b.dataset.setting])));localStorage.setItem('gameLabSettings',JSON.stringify(settings));
+    $$('.toggle-control').forEach(b=>b.setAttribute('aria-pressed',String(settings[b.dataset.setting])));updateConstructionSoundButton();localStorage.setItem('gameLabSettings',JSON.stringify(settings));
   }
-  function toggleSetting(key){settings[key]=!settings[key];applySettings();sound('click');}
+  function toggleSetting(key){settings[key]=!settings[key];if(key==='sound'&&!settings.sound)stopConstructionAmbience();applySettings();sound('click');}
   function togglePresentation(){document.body.classList.toggle('presentation');if(document.body.classList.contains('presentation')){document.documentElement.requestFullscreen?.().catch(()=>{});}else if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});}}
 
   function formatTime(sec){return `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;}
   function renderTimer(){$("#timerDisplay").textContent=formatTime(timerSeconds);$("#timerBtn").textContent=`◷ ${formatTime(timerSeconds)}`;}
   function openTimer(){$("#timerOverlay").hidden=false;renderTimer();$("#timerStartBtn").focus();}
   function closeTimer(){$("#timerOverlay").hidden=true;}
-  function startTimer(){if(timerHandle)return;$("#timerStartBtn").textContent='PAUSE';timerHandle=setInterval(()=>{timerSeconds--;renderTimer();if(timerSeconds<=0){clearInterval(timerHandle);timerHandle=null;$("#timerStartBtn").textContent='START';sound('success');celebrate();announce('Timer complete.');}},1000);}
+  function startTimer(){if(timerHandle)return;$("#timerTitle").textContent='Time to make something happen.';$("#timerDisplay").classList.remove('timer-done');$("#timerStartBtn").textContent='PAUSE';timerHandle=setInterval(()=>{timerSeconds--;renderTimer();if(timerSeconds<=0){clearInterval(timerHandle);timerHandle=null;$("#timerStartBtn").textContent='START';$("#timerTitle").textContent="TIME’S UP — TOOLS DOWN!";$("#timerDisplay").classList.add('timer-done');sound('timer');celebrate('timer');announce('Time is up. Tools down.');}},1000);}
   function pauseTimer(){clearInterval(timerHandle);timerHandle=null;$("#timerStartBtn").textContent='START';}
-  function resetTimer(){pauseTimer();timerSeconds=timerInitial;renderTimer();}
+  function resetTimer(){pauseTimer();timerSeconds=timerInitial;$("#timerTitle").textContent='Time to make something happen.';$("#timerDisplay").classList.remove('timer-done');renderTimer();}
 
   function bind(){
-    $("#homeBtn").addEventListener('click',()=>showScreen('#homeScreen'));$("#enterLabBtn").addEventListener('click',()=>openMap('all'));$("#todayBtn").addEventListener('click',()=>openLesson(todayIndex()));$("#mapHomeBtn").addEventListener('click',()=>showScreen('#homeScreen'));$("#backToMapBtn").addEventListener('click',()=>openMap(currentLesson().world));
+    $("#homeBtn").addEventListener('click',()=>showScreen('#homeScreen'));$("#enterLabBtn").addEventListener('click',()=>openMap('all'));$("#todayBtn").addEventListener('click',()=>openLesson(todayIndex()));$("#siteSoundBtn").addEventListener('click',toggleConstructionAmbience);$("#mapHomeBtn").addEventListener('click',()=>showScreen('#homeScreen'));$("#backToMapBtn").addEventListener('click',()=>openMap(currentLesson().world));
     $("#nextSectionBtn").addEventListener('click',nextSection);$("#prevSectionBtn").addEventListener('click',prevSection);$("#resetGameBtn").addEventListener('click',()=>{const key=lessonSections()[sectionIndex].key;if(key==='game')window.GameLabGames.render(currentLesson().game,$("#gameMount"),gameApi);if(key==='hardgame')window.GameLabGames.render(currentLesson().hardGame,$("#gameMount"),gameApi);});
     $("#teacherBtn").addEventListener('click',()=>openDrawer('#teacherDrawer'));$("#accessBtn").addEventListener('click',()=>openDrawer('#accessDrawer'));$("#presentBtn").addEventListener('click',togglePresentation);$("#drawerScrim").addEventListener('click',closeDrawers);$$('.close-drawer').forEach(b=>b.addEventListener('click',closeDrawers));$$('.toggle-control').forEach(b=>b.addEventListener('click',()=>toggleSetting(b.dataset.setting)));
     $("#timerBtn").addEventListener('click',openTimer);$("#timerCloseBtn").addEventListener('click',closeTimer);$("#timerStartBtn").addEventListener('click',()=>timerHandle?pauseTimer():startTimer());$("#timerResetBtn").addEventListener('click',resetTimer);$$('[data-minutes]').forEach(b=>b.addEventListener('click',()=>{timerInitial=timerSeconds=Number(b.dataset.minutes)*60;resetTimer();}));
     document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key==='Escape'){closeDrawers();closeTimer();}else if(e.key==='ArrowRight'&&$('#lessonScreen').classList.contains('active'))nextSection();else if(e.key==='ArrowLeft'&&$('#lessonScreen').classList.contains('active'))prevSection();else if(e.key.toLowerCase()==='t')openDrawer('#teacherDrawer');else if(e.key.toLowerCase()==='a')openDrawer('#accessDrawer');else if(e.key.toLowerCase()==='f')togglePresentation();else if(e.key.toLowerCase()==='r'){const key=lessonSections()[sectionIndex].key;if(key==='game')window.GameLabGames.render(currentLesson().game,$("#gameMount"),gameApi);if(key==='hardgame')window.GameLabGames.render(currentLesson().hardGame,$("#gameMount"),gameApi);}});
     document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('presentation');});
+    window.addEventListener('beforeunload',stopConstructionAmbience);
   }
   window.GameLabCode={formatCodeForDisplay,codeDemoHTML};
   function init(){renderWorldPreview();renderWorldTabs();renderMap();applySettings();applyWorld('arcade');renderTeacher();bind();renderTimer();}
