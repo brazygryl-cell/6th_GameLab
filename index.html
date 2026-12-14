@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#15132b">
+  <meta name="theme-color" content="#171717">
   <title>Engineering Design Lab — Build Boldly</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=design-zone-3">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to lesson</a>
@@ -34,7 +34,9 @@
           <div class="hero-actions">
             <button class="primary-btn" id="enterLabBtn">START BUILDING <span>→</span></button>
             <button class="secondary-btn" id="todayBtn">OPEN TODAY’S LESSON</button>
+            <button class="secondary-btn soundscape-btn" id="siteSoundBtn" type="button" aria-pressed="false"><span aria-hidden="true">▶</span> CONSTRUCTION SOUNDS</button>
           </div>
+          <p class="soundscape-status" id="siteSoundStatus">Optional soundscape: machinery, hammering, and safety beeps.</p>
           <div class="promise-row" aria-label="Game Lab promises">
             <span>IMAGINE IT</span><span>BUILD IT</span><span>BREAK IT BETTER</span>
           </div>
@@ -43,6 +45,9 @@
           <div class="city-sun" aria-hidden="true"></div>
           <div class="city-cloud cloud-one" aria-hidden="true">☁</div>
           <div class="city-cloud cloud-two" aria-hidden="true">☁</div>
+          <div class="city-wind wind-one" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="city-wind wind-two" aria-hidden="true"><i></i><i></i></div>
+          <div class="wind-turbine" aria-hidden="true"><i class="turbine-pole"></i><i class="turbine-blades">✣</i></div>
           <div class="crane" aria-hidden="true"><i class="crane-mast"></i><i class="crane-arm"></i><i class="crane-cable"></i><i class="crane-load">▦</i></div>
           <div class="skyline" aria-hidden="true">
             <i class="building building-one"><b></b><b></b><b></b><b></b></i>
@@ -57,7 +62,7 @@
             <i class="bridge-road"></i><i class="bridge-water"></i>
             <span class="city-car car-one">🚗</span><span class="city-car car-two">🚕</span><span class="city-car car-three">🚌</span>
           </div>
-          <div class="city-badge" aria-hidden="true"><span>⚙</span><strong>DESIGN CITY</strong><small>Powered by questions</small></div>
+          <div class="city-badge" aria-hidden="true"><span>⚠</span><strong>DESIGN ZONE</strong><small>Hard hats for your brain</small></div>
           <div class="speech-bubble"><strong>RIVET SAYS:</strong><br>If it failed, congratulations—you collected data.</div>
         </div>
       </div>
@@ -118,7 +123,7 @@
       <button class="toggle-control" data-setting="largeText" aria-pressed="false"><span>AA</span><strong>Large text</strong><small>Increase lesson text size</small></button>
       <button class="toggle-control" data-setting="highContrast" aria-pressed="false"><span>◐</span><strong>High contrast</strong><small>Sharper colors and borders</small></button>
       <button class="toggle-control" data-setting="reducedMotion" aria-pressed="false"><span>≈</span><strong>Reduced motion</strong><small>Stop decorative movement</small></button>
-      <button class="toggle-control" data-setting="sound" aria-pressed="true"><span>♪</span><strong>Sound</strong><small>Game feedback sounds</small></button>
+      <button class="toggle-control" data-setting="sound" aria-pressed="true"><span>♪</span><strong>Sound</strong><small>Game feedback + construction soundscape</small></button>
     </div>
     <div class="access-note"><strong>Every example also works with a keyboard.</strong><p>Use Tab to reach controls and Enter or Space to activate them. Game instructions never rely on color alone.</p></div>
   </aside>
@@ -131,6 +136,6 @@
   <div class="live-region" id="liveRegion" aria-live="polite"></div>
   <script src="engineering-data.js"></script>
   <script src="engineering-games.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=design-zone-3"></script>
 </body>
 </html>
