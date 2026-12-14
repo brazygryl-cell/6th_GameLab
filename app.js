@@ -30,11 +30,11 @@
     if(!constructionAudio)return;
     const pattern=Math.random();
     if(pattern<.52){
-      constructionTone({frequency:780,length:.08,gain:.028,type:'square',slide:190});
-      constructionTone({frequency:620,length:.06,gain:.018,type:'square',delay:.11,slide:170});
+      constructionTone({frequency:780,length:.1,gain:.07,type:'square',slide:190});
+      constructionTone({frequency:620,length:.08,gain:.05,type:'square',delay:.13,slide:170});
     }else{
-      constructionTone({frequency:880,length:.13,gain:.022,type:'sine'});
-      constructionTone({frequency:880,length:.13,gain:.022,type:'sine',delay:.28});
+      constructionTone({frequency:880,length:.16,gain:.055,type:'sine'});
+      constructionTone({frequency:880,length:.16,gain:.055,type:'sine',delay:.3});
     }
     constructionTimer=setTimeout(scheduleConstructionSounds,2300+Math.random()*3000);
   }
@@ -44,22 +44,27 @@
     button.innerHTML=playing?'<span aria-hidden="true">■</span> STOP SITE SOUNDS':'<span aria-hidden="true">▶</span> CONSTRUCTION SOUNDS';
     if(status)status.textContent=!settings.sound?'Sound is off in Access Controls.':playing?'Playing: machinery, hammering, and safety beeps.':'Optional soundscape: machinery, hammering, and safety beeps.';
   }
-  function startConstructionAmbience(){
+  async function startConstructionAmbience(){
     if(constructionAudio||!settings.sound)return;
     try{
-      audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume?.();
+      const AudioEngine=window.AudioContext||window.webkitAudioContext;if(!AudioEngine)throw new Error('Web Audio is unavailable');
+      audioCtx=audioCtx||new AudioEngine();if(audioCtx.state==='suspended')await audioCtx.resume();
       const master=audioCtx.createGain(),rumble=audioCtx.createOscillator(),filter=audioCtx.createBiquadFilter(),rumbleGain=audioCtx.createGain();
-      master.gain.value=.7;filter.type='lowpass';filter.frequency.value=145;rumble.type='sawtooth';rumble.frequency.value=54;rumbleGain.gain.value=.025;
+      master.gain.value=.82;filter.type='lowpass';filter.frequency.value=180;rumble.type='sawtooth';rumble.frequency.value=58;rumbleGain.gain.value=.055;
       rumble.connect(filter);filter.connect(rumbleGain);rumbleGain.connect(master);master.connect(audioCtx.destination);rumble.start();
-      constructionAudio={master,rumble};scheduleConstructionSounds();updateConstructionSoundButton();announce('Construction soundscape started.');
-    }catch(error){announce('Construction sounds are not available in this browser.');}
+      constructionAudio={master,rumble};
+      constructionTone({frequency:105,length:.55,gain:.075,type:'sawtooth',slide:240});
+      constructionTone({frequency:820,length:.11,gain:.075,type:'square',delay:.62,slide:180});
+      constructionTone({frequency:680,length:.09,gain:.055,type:'square',delay:.78,slide:160});
+      constructionTimer=setTimeout(scheduleConstructionSounds,1700);updateConstructionSoundButton();announce('Construction soundscape started.');
+    }catch(error){stopConstructionAmbience();announce('Construction sounds could not start. Check the browser tab volume and try again.');}
   }
   function stopConstructionAmbience(){
     if(constructionTimer){clearTimeout(constructionTimer);constructionTimer=null;}
     if(constructionAudio){try{constructionAudio.rumble.stop();constructionAudio.master.disconnect();}catch(error){}constructionAudio=null;}
     updateConstructionSoundButton();
   }
-  function toggleConstructionAmbience(){if(constructionAudio){stopConstructionAmbience();announce('Construction soundscape stopped.');}else startConstructionAmbience();}
+  async function toggleConstructionAmbience(){if(constructionAudio){stopConstructionAmbience();announce('Construction soundscape stopped.');}else await startConstructionAmbience();}
   function celebrate(mode="regular"){
     if(settings.reducedMotion)return;const layer=$("#confettiLayer"),timerFinish=mode==="timer",colors=timerFinish?["#ffd400","#171717","#ff7a00","#fffdf2","#43c7e5"]:["#ff6a00","#ffd400","#43c7e5","#f5a000","#9dde45"],count=timerFinish?110:40;
     for(let i=0;i<count;i++){const p=document.createElement("i");p.className=`confetti${timerFinish?' timer-confetti':''}`;p.style.setProperty("--x",`${Math.random()*100}%`);p.style.setProperty("--c",colors[i%colors.length]);p.style.setProperty("--r",`${Math.random()*180-90}deg`);p.style.animationDelay=`${Math.random()*(timerFinish?.8:.45)}s`;layer.appendChild(p);setTimeout(()=>p.remove(),timerFinish?3600:2200);}
