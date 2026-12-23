@@ -38,23 +38,17 @@
   }
   function scheduleConstructionSounds(){
     if(!constructionAudio)return;
-    const field=constructionAudio.world,pattern=Math.random();
-    if(field==='spark'){
-      constructionTone({frequency:pattern<.5?740:980,length:.13,gain:.035,type:'sine'});constructionTone({frequency:1240,length:.08,gain:.02,type:'sine',delay:.18});
-    }else if(field==='forces'){
-      constructionTone({frequency:120,length:.08,gain:.06,type:'square',slide:72});constructionTone({frequency:95,length:.07,gain:.045,type:'square',delay:.17});fieldNoise({length:.12,gain:.014,frequency:260});
-    }else if(field==='bridges'){
-      fieldNoise({length:.65,gain:.014,frequency:850});constructionTone({frequency:pattern<.5?294:330,length:.22,gain:.025,type:'sine',delay:.2});
-    }else if(field==='battle'){
-      if(pattern<.58){constructionTone({frequency:780,length:.1,gain:.07,type:'square',slide:190});constructionTone({frequency:620,length:.08,gain:.05,type:'square',delay:.13,slide:170});}else{constructionTone({frequency:880,length:.16,gain:.055,type:'sine'});constructionTone({frequency:880,length:.16,gain:.055,type:'sine',delay:.3});}
-    }else if(field==='invent'){
-      constructionTone({frequency:523,length:.12,gain:.03,type:'triangle'});constructionTone({frequency:659,length:.12,gain:.028,type:'triangle',delay:.13});constructionTone({frequency:784,length:.2,gain:.025,type:'triangle',delay:.26});
-    }else if(field==='prototype'){
-      constructionTone({frequency:330,length:.45,gain:.02,type:'sine',slide:880});constructionTone({frequency:1050,length:.05,gain:.022,type:'sine',delay:.52});fieldNoise({length:.18,gain:.009,frequency:1200,delay:.25});
-    }else if(field==='expo'){
-      constructionTone({frequency:196,length:.2,gain:.03,type:'triangle'});constructionTone({frequency:294,length:.18,gain:.03,type:'triangle',delay:.22});constructionTone({frequency:392,length:.35,gain:.035,type:'triangle',delay:.44});fieldNoise({length:.55,gain:.014,frequency:130,delay:.75});
-    }
-    constructionTimer=setTimeout(scheduleConstructionSounds,950+Math.random()*1500);
+    const field=constructionAudio.world;
+    const knock=(delay=0)=>{fieldNoise({length:.09,gain:.13,frequency:1800,delay});constructionTone({frequency:150,length:.08,gain:.09,type:'triangle',delay,slide:65});};
+    const motor=(delay=0)=>{constructionTone({frequency:85,length:.8,gain:.045,type:'sawtooth',delay,slide:170});fieldNoise({length:.8,gain:.065,frequency:380,delay});};
+    if(field==='battle'){knock();knock(.23);knock(.48);if(Math.random()>.5)motor(.7);}
+    else if(field==='forces'){motor();knock(.85);knock(1.1);}
+    else if(field==='bridges'){fieldNoise({length:1.8,gain:.10,frequency:420});fieldNoise({length:1.2,gain:.06,frequency:950,delay:.2});motor(.4);}
+    else if(field==='invent'){fieldNoise({length:.4,gain:.09,frequency:2600});knock(.5);motor(.8);}
+    else if(field==='prototype'){fieldNoise({length:.65,gain:.07,frequency:1200});constructionTone({frequency:900,length:.12,gain:.07,type:'sine',delay:.6});}
+    else if(field==='expo'){fieldNoise({length:2,gain:.12,frequency:180});constructionTone({frequency:65,length:1.5,gain:.05,type:'sawtooth',slide:110});}
+    else{motor();constructionTone({frequency:700,length:.12,gain:.06,type:'sine',delay:.9});}
+    constructionTimer=setTimeout(scheduleConstructionSounds,2400+Math.random()*1700);
   }
   function updateConstructionSoundButton(){
     const world=worldFor(activeSoundWorld)||WORLDS[3],playing=Boolean(constructionAudio),status=$("#siteSoundStatus");
@@ -88,9 +82,18 @@
 
   function showScreen(id){if(id!=='#lessonScreen')window.GameLabGames.reset();$$('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');window.scrollTo({top:0,behavior:settings.reducedMotion?'auto':'smooth'});}
   function fieldSceneHTML(w,compact=false){
-    if(!w)return `<div class="field-scene-copy"><span>SEVEN ENGINEERING ZONES</span><strong>Pick a field. Enter its world.</strong><small>Each zone moves, sounds, and behaves like the engineers working inside it.</small></div><div class="field-machines all-fields" aria-hidden="true">${WORLDS.map(x=>`<i>${x.icon}</i>`).join('')}</div>`;
-    const icons=w.scene.split('|');
-    return `<div class="field-scene-copy"><span>${w.dates} • ${w.field}</span><strong>${w.name}</strong><small>${compact?w.tagline:`Sound lab: ${w.soundDetail}.`}</small></div><div class="field-machines field-${w.id}" aria-hidden="true">${icons.map((icon,i)=>`<i style="--i:${i}">${icon}</i>`).join('')}<b></b></div>`;
+    if(!w)return '<div class="field-scene-copy"><span>SEVEN ENGINEERING ZONES</span><strong>Pick a field. Enter its world.</strong><small>Choose your next adventure below.</small></div><div class="zone-sign">BUILD • TEST • REDESIGN</div>';
+    const scenes={
+      spark:['#a9efff','#77dba0','<path d="M0 145H360V180H0Z" fill="#77dba0"/><g fill="#ffb733"><rect x="20" y="65" width="65" height="80"/><rect x="100" y="40" width="75" height="105"/><rect x="190" y="80" width="65" height="65"/></g><g fill="#fff"><path d="M30 80H75V95H30ZM110 55H165V70H110ZM200 95H245V110H200Z"/></g><g class="cart-float"><path d="M260 35L335 55L260 75L275 55Z" fill="#ff6d88"/></g>','CAREER CITY'],
+      forces:['#e0d4ff','#a99cff','<rect x="12" y="110" width="336" height="42" rx="10" fill="#45445c"/><path class="cart-flow" d="M20 131H340" stroke="#fff" stroke-dasharray="15 12"/><g class="cart-spin" style="transform-origin:90px 70px"><circle cx="90" cy="70" r="40" fill="#ffb733" stroke-dasharray="10 5" stroke-width="9"/><circle cx="90" cy="70" r="14" fill="#fff"/></g><g class="cart-spin" style="transform-origin:160px 80px;animation-direction:reverse"><circle cx="160" cy="80" r="28" fill="#76d8ef" stroke-dasharray="8 4" stroke-width="8"/><circle cx="160" cy="80" r="9" fill="#fff"/></g><g class="cart-press"><rect x="235" y="15" width="50" height="65" fill="#ff8051"/><path d="M260 80V110" stroke-width="12"/></g>','FORCE FACTORY'],
+      bridges:['#9de4ff','#37b9dc','<path d="M0 120H360V180H0Z" fill="#37b9dc"/><path class="cart-flow" d="M0 150H360M0 165H360" stroke="#fff" stroke-dasharray="22 12"/><path d="M0 110H360" stroke-width="16"/><path d="M65 130V35H80V130M280 130V35H295V130" fill="#ffb733"/><path d="M0 110Q40 80 72 35Q180 165 288 35Q320 80 360 110" fill="none"/><g class="cart-drive"><rect x="0" y="88" width="35" height="15" rx="4" fill="#ff7755"/><circle cx="8" cy="105" r="5"/><circle cx="27" cy="105" r="5"/></g>','BRIDGE WATERFRONT'],
+      battle:['#ffe9a0','#e5a451','<path d="M0 145H360V180H0Z" fill="#e5a451"/><path d="M35 145V20H260L35 45M35 20L55 145M35 45L55 70L35 95L55 120" fill="none" stroke="#d77900" stroke-width="6"/><g class="cart-press"><path d="M230 25V75"/><rect x="210" y="75" width="40" height="24" fill="#ff9a28"/></g><path d="M90 145L160 95L230 145Z" fill="#ffb733"/><rect x="260" y="120" width="65" height="25" rx="5" fill="#ffd400"/><circle cx="275" cy="148" r="10"/><circle cx="310" cy="148" r="10"/>','CONSTRUCTION SITE'],
+      invent:['#ffd6ed','#ffb9d8','<rect x="20" y="20" width="150" height="110" rx="5" fill="#fff"/><path d="M40 45H150M40 65H110M40 85H140" stroke="#e23d8f"/><path d="M0 145H360" stroke-width="14"/><g class="cart-float"><path d="M220 50Q180 5 260 5Q310 25 270 65L265 85H235L230 65Z" fill="#ffd400"/><path d="M235 90H265M240 100H260"/></g><rect x="180" y="115" width="90" height="30" fill="#a9eaff"/>','INVENTION GARAGE'],
+      prototype:['#c5f7ed','#7ed8d0','<rect x="20" y="25" width="120" height="100" rx="8" fill="#fff"/><path d="M30 80H50L65 45L80 100L95 65H130" stroke="#e23d8f" fill="none"/><path d="M0 145H360" stroke-width="12"/><path d="M190 25H230V75L260 130H160L190 75Z" fill="#fff"/><path d="M180 95H240L260 130H160Z" fill="#6bd9b7"/><g class="cart-float" fill="#fff"><circle cx="200" cy="100" r="7"/><circle cx="220" cy="80" r="5"/></g>','PROTOTYPE LAB'],
+      expo:['#d8d0ff','#a69ad8','<circle cx="300" cy="40" r="25" fill="#ffdc55"/><path d="M0 150H360V180H0Z" fill="#a69ad8"/><g class="cart-float"><path d="M180 15Q140 55 155 115H205Q220 55 180 15Z" fill="#fff"/><circle cx="180" cy="60" r="14" fill="#76d8ef"/><path d="M155 90L135 125H155M205 90L225 125H205" fill="#ff7755"/><path d="M165 118L180 150L195 118" fill="#ffb733"/></g><path d="M30 150V85H50V150M310 150V85H330V150" fill="#ffb733"/>','LAUNCH EXPO']
+    };
+    const c=scenes[w.id]||scenes.spark;
+    return `<div class="field-scene-copy"><span>${w.dates} • ${w.field}</span><strong>${w.name}</strong><small>${compact?w.tagline:w.soundDetail}</small><div class="zone-sign">FIELD CREW • ${c[3]}</div></div><div class="cartoon-field" aria-hidden="true"><svg viewBox="0 0 360 180" stroke="#24243b" stroke-width="3" stroke-linejoin="round"><rect width="360" height="180" fill="${c[0]}" stroke="none"/>${c[2]}</svg></div>`;
   }
   function renderFieldScenes(w){const mapScene=$("#mapFieldScene"),lessonScene=$("#lessonFieldScene");if(mapScene)mapScene.innerHTML=fieldSceneHTML(w);if(lessonScene&&w)lessonScene.innerHTML=fieldSceneHTML(w,true);}
   function applyWorld(id){
