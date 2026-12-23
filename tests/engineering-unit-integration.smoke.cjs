@@ -18,6 +18,9 @@ if (data.LESSONS.length !== 35) throw new Error(`Expected 35 engineering days, f
 for (const world of data.WORLDS) {
   const days = data.LESSONS.filter(lesson => lesson.world === world.id);
   if (days.length !== 5) throw new Error(`${world.name} should have 5 daily lessons.`);
+  for (const field of ['field','soundName','soundDetail','scene']) {
+    if (!world[field]) throw new Error(`${world.name} is missing its ${field} identity.`);
+  }
 }
 
 for (const lesson of data.LESSONS) {
@@ -57,5 +60,11 @@ if (!index.includes('id="siteSoundBtn"')) throw new Error('Homepage should inclu
 if (!app.includes('startConstructionAmbience')) throw new Error('Construction soundscape should have a start routine.');
 if (!app.includes('scheduleConstructionSounds')) throw new Error('Construction soundscape should include repeating work-site sounds.');
 if (!app.includes("key==='sound'&&!settings.sound")) throw new Error('Access sound toggle should stop the construction soundscape.');
+for (const field of ['spark','forces','bridges','battle','invent','prototype','expo']) {
+  if (!css.includes(`data-field="${field}"`)) throw new Error(`${field} is missing its visual field theme.`);
+  if (!app.includes(`field==='${field}'`)) throw new Error(`${field} is missing its soundscape pattern.`);
+}
+if (!index.includes('id="mapFieldScene"') || !index.includes('id="lessonFieldScene"')) throw new Error('Field scenes should appear on the map and lesson screens.');
+if (!index.includes('id="lessonSoundBtn"')) throw new Error('Lessons should include a field soundscape control.');
 
 console.log('PASS: the site launches a complete seven-week Grade 6 engineering unit.');
