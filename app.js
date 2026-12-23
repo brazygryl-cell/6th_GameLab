@@ -16,7 +16,7 @@
   function sound(kind="click"){
     if(!settings.sound)return;
     try{
-      audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+      audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
       const profiles={click:{notes:[220,330],type:"triangle",gap:.045,length:.09,gain:.035},success:{notes:[392,523,659],type:"sine",gap:.1,length:.24,gain:.055},error:{notes:[196,147],type:"sawtooth",gap:.12,length:.16,gain:.035},timer:{notes:[392,523,659,784],type:"triangle",gap:.16,length:.38,gain:.075}};
       const profile=profiles[kind]||profiles.click;
       profile.notes.forEach((freq,i)=>{const start=audioCtx.currentTime+i*profile.gap,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=profile.type;o.frequency.setValueAtTime(freq,start);if(kind==="timer")o.frequency.linearRampToValueAtTime(freq*1.04,start+profile.length);g.gain.setValueAtTime(profile.gain,start);g.gain.exponentialRampToValueAtTime(.001,start+profile.length);o.connect(g);g.connect(audioCtx.destination);o.start(start);o.stop(start+profile.length);});
@@ -54,7 +54,7 @@
     }else if(field==='expo'){
       constructionTone({frequency:196,length:.2,gain:.03,type:'triangle'});constructionTone({frequency:294,length:.18,gain:.03,type:'triangle',delay:.22});constructionTone({frequency:392,length:.35,gain:.035,type:'triangle',delay:.44});fieldNoise({length:.55,gain:.014,frequency:130,delay:.75});
     }
-    constructionTimer=setTimeout(scheduleConstructionSounds,1800+Math.random()*2400);
+    constructionTimer=setTimeout(scheduleConstructionSounds,950+Math.random()*1500);
   }
   function updateConstructionSoundButton(){
     const world=worldFor(activeSoundWorld)||WORLDS[3],playing=Boolean(constructionAudio),status=$("#siteSoundStatus");
@@ -68,10 +68,10 @@
       audioCtx=audioCtx||new AudioEngine();if(audioCtx.state==='suspended')await audioCtx.resume();
       activeSoundWorld=worldFor(worldId)?worldId:'battle';const profile=fieldSoundProfiles[activeSoundWorld];
       const master=audioCtx.createGain(),rumble=audioCtx.createOscillator(),filter=audioCtx.createBiquadFilter(),rumbleGain=audioCtx.createGain();
-      master.gain.value=.78;filter.type='lowpass';filter.frequency.value=profile.filter;rumble.type=profile.wave;rumble.frequency.value=profile.base;rumbleGain.gain.value=profile.gain;
+      master.gain.value=1.15;filter.type='lowpass';filter.frequency.value=profile.filter;rumble.type=profile.wave;rumble.frequency.value=profile.base;rumbleGain.gain.value=profile.gain*1.8;
       rumble.connect(filter);filter.connect(rumbleGain);rumbleGain.connect(master);master.connect(audioCtx.destination);rumble.start();
       constructionAudio={master,rumble,world:activeSoundWorld};
-      scheduleConstructionSounds();updateConstructionSoundButton();announce(`${worldFor(activeSoundWorld).soundName} soundscape started.`);
+      constructionTone({frequency:660,length:.16,gain:.09,type:'triangle'});fieldNoise({length:.45,gain:.045,frequency:700,delay:.18});scheduleConstructionSounds();updateConstructionSoundButton();announce(`${worldFor(activeSoundWorld).soundName} soundscape started.`);
     }catch(error){stopConstructionAmbience();announce('Construction sounds could not start. Check the browser tab volume and try again.');}
   }
   function stopConstructionAmbience(){
@@ -292,6 +292,7 @@
   function resetTimer(){pauseTimer();timerSeconds=timerInitial;$("#timerTitle").textContent='Time to make something happen.';$("#timerDisplay").classList.remove('timer-done');renderTimer();}
 
   function bind(){
+    document.addEventListener('click',e=>{if(!settings.sound||constructionAudio||!e.target.closest('#enterLabBtn,#todayBtn,[data-world],[data-tab]'))return;startConstructionAmbience();});
     $("#homeBtn").addEventListener('click',()=>{applyWorld('battle');showScreen('#homeScreen');});$("#enterLabBtn").addEventListener('click',()=>openMap('all'));$("#todayBtn").addEventListener('click',()=>openLesson(todayIndex()));$("#siteSoundBtn").addEventListener('click',toggleConstructionAmbience);$("#lessonSoundBtn").addEventListener('click',toggleConstructionAmbience);$("#mapHomeBtn").addEventListener('click',()=>{applyWorld('battle');showScreen('#homeScreen');});$("#backToMapBtn").addEventListener('click',()=>openMap(currentLesson().world));
     $("#nextSectionBtn").addEventListener('click',nextSection);$("#prevSectionBtn").addEventListener('click',prevSection);$("#resetGameBtn").addEventListener('click',()=>{const key=lessonSections()[sectionIndex].key;if(key==='game')window.GameLabGames.render(currentLesson().game,$("#gameMount"),gameApi);if(key==='hardgame')window.GameLabGames.render(currentLesson().hardGame,$("#gameMount"),gameApi);});
     $("#teacherBtn").addEventListener('click',()=>openDrawer('#teacherDrawer'));$("#accessBtn").addEventListener('click',()=>openDrawer('#accessDrawer'));$("#presentBtn").addEventListener('click',togglePresentation);$("#drawerScrim").addEventListener('click',closeDrawers);$$('.close-drawer').forEach(b=>b.addEventListener('click',closeDrawers));$$('.toggle-control').forEach(b=>b.addEventListener('click',()=>toggleSetting(b.dataset.setting)));
