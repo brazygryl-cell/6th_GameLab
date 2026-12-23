@@ -1,12 +1,12 @@
 (function(){
   const WORLDS=[
-    {id:"spark",name:"Engineer Energy",dates:"WEEK 1",icon:"⚡",color:"#ff4f91",soft:"#ffe5f0",tagline:"Meet the people who solve the impossible."},
-    {id:"forces",name:"Force Factory",dates:"WEEK 2",icon:"💥",color:"#7657ff",soft:"#eee9ff",tagline:"Bend it, crush it, twist it, test it."},
-    {id:"bridges",name:"Bridge Bootcamp",dates:"WEEK 3",icon:"🌉",color:"#ff9357",soft:"#fff0e6",tagline:"Decode structures before the team build."},
-    {id:"battle",name:"Bridge Battle",dates:"WEEK 4",icon:"🏗️",color:"#00a88f",soft:"#defbf5",tagline:"Build together. Test honestly. Redesign boldly."},
-    {id:"invent",name:"Invention Launch",dates:"WEEK 5",icon:"💡",color:"#e23d8f",soft:"#ffe3f1",tagline:"Choose a problem worth solving."},
-    {id:"prototype",name:"Prototype Trials",dates:"WEEK 6",icon:"🧪",color:"#2878d0",soft:"#e1f0ff",tagline:"Turn opinions into measurements."},
-    {id:"expo",name:"Engineering Expo",dates:"WEEK 7",icon:"🚀",color:"#9a6500",soft:"#fff2c8",tagline:"Prove what changed and why it matters."}
+    {id:"spark",name:"Engineer Energy",dates:"WEEK 1",icon:"⚡",color:"#ff4f91",soft:"#ffe5f0",tagline:"Meet the people who solve the impossible.",field:"ALL-FIELDS CAREER CITY",soundName:"CAREER CITY",soundDetail:"electric grid hum, computer pings, and field-change signals",scene:"⚡|⚙️|🧬|🌱|✈️"},
+    {id:"forces",name:"Force Factory",dates:"WEEK 2",icon:"💥",color:"#7657ff",soft:"#eee9ff",tagline:"Bend it, crush it, twist it, test it.",field:"MECHANICAL ENGINEERING",soundName:"MACHINE SHOP",soundDetail:"motors, gear clicks, pistons, and pressure alarms",scene:"⚙️|↔|▣|↕|🔩"},
+    {id:"bridges",name:"Bridge Bootcamp",dates:"WEEK 3",icon:"🌉",color:"#ff9357",soft:"#fff0e6",tagline:"Decode structures before the team build.",field:"CIVIL ENGINEERING",soundName:"WATERFRONT",soundDetail:"traffic, wind across cables, water, and survey beeps",scene:"🏙️|🌉|🚗|🌊|📐"},
+    {id:"battle",name:"Bridge Battle",dates:"WEEK 4",icon:"🏗️",color:"#00a88f",soft:"#defbf5",tagline:"Build together. Test honestly. Redesign boldly.",field:"STRUCTURAL ENGINEERING",soundName:"BUILD SITE",soundDetail:"cranes, hammering, load alarms, and heavy machinery",scene:"🏗️|⚠️|🔨|▦|🚧"},
+    {id:"invent",name:"Invention Launch",dates:"WEEK 5",icon:"💡",color:"#e23d8f",soft:"#ffe3f1",tagline:"Choose a problem worth solving.",field:"INDUSTRIAL + PRODUCT ENGINEERING",soundName:"INVENTION GARAGE",soundDetail:"marker scribbles, tool clicks, idea chimes, and printer motion",scene:"💡|✏️|🧰|🌀|📦"},
+    {id:"prototype",name:"Prototype Trials",dates:"WEEK 6",icon:"🧪",color:"#2878d0",soft:"#e1f0ff",tagline:"Turn opinions into measurements.",field:"BIOMEDICAL + MATERIALS ENGINEERING",soundName:"TEST LAB",soundDetail:"scanner sweeps, data pulses, bubbles, and clean-room tones",scene:"🧪|🫀|📊|◉|🧬"},
+    {id:"expo",name:"Engineering Expo",dates:"WEEK 7",icon:"🚀",color:"#9a6500",soft:"#fff2c8",tagline:"Prove what changed and why it matters.",field:"AEROSPACE ENGINEERING",soundName:"LAUNCH EXPO",soundDetail:"countdown pulses, crowd energy, stage chimes, and rocket rumble",scene:"🚀|🛰️|★|🎤|🌎"}
   ];
 
   const weekContent={
