@@ -2,12 +2,16 @@
   const {WORLDS,LESSONS,LESSON_SECTIONS}=window.GameLabData;
   const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
   let lessonIndex=0,sectionIndex=0,activeWorld="all",audioCtx=null;
+  let constructionAudio=null,constructionTimer=null,activeSoundWorld="battle";
   let timerSeconds=180,timerInitial=180,timerHandle=null;
   const settings=Object.assign({largeText:false,highContrast:false,reducedMotion:false,sound:true},JSON.parse(localStorage.getItem("gameLabSettings")||"{}"));
 
   const worldFor=id=>WORLDS.find(w=>w.id===id);
   const currentLesson=()=>LESSONS[lessonIndex];
   const announce=text=>{$("#liveRegion").textContent="";setTimeout(()=>$("#liveRegion").textContent=text,20);};
+  const fieldSoundProfiles={
+    spark:{base:92,wave:"sine",gain:.025,filter:420},forces:{base:48,wave:"square",gain:.038,filter:145},bridges:{base:72,wave:"sine",gain:.022,filter:230},battle:{base:58,wave:"sawtooth",gain:.055,filter:180},invent:{base:110,wave:"triangle",gain:.022,filter:520},prototype:{base:84,wave:"sine",gain:.02,filter:680},expo:{base:43,wave:"sawtooth",gain:.04,filter:150}
+  };
 
   function sound(kind="click"){
     if(!settings.sound)return;
@@ -18,6 +22,64 @@
       profile.notes.forEach((freq,i)=>{const start=audioCtx.currentTime+i*profile.gap,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=profile.type;o.frequency.setValueAtTime(freq,start);if(kind==="timer")o.frequency.linearRampToValueAtTime(freq*1.04,start+profile.length);g.gain.setValueAtTime(profile.gain,start);g.gain.exponentialRampToValueAtTime(.001,start+profile.length);o.connect(g);g.connect(audioCtx.destination);o.start(start);o.stop(start+profile.length);});
     }catch(e){}
   }
+  function constructionTone({frequency=220,length=.12,gain=.03,type='square',delay=0,slide=null}={}){
+    if(!audioCtx||!constructionAudio)return;
+    const start=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type;o.frequency.setValueAtTime(frequency,start);if(slide)o.frequency.exponentialRampToValueAtTime(slide,start+length);
+    g.gain.setValueAtTime(.001,start);g.gain.exponentialRampToValueAtTime(gain,start+.015);g.gain.exponentialRampToValueAtTime(.001,start+length);
+    o.connect(g);g.connect(constructionAudio.master);o.start(start);o.stop(start+length+.03);
+  }
+  function fieldNoise({length=.2,gain=.018,frequency=500,delay=0}={}){
+    if(!audioCtx||!constructionAudio)return;
+    const frames=Math.max(1,Math.floor(audioCtx.sampleRate*length)),buffer=audioCtx.createBuffer(1,frames,audioCtx.sampleRate),data=buffer.getChannelData(0);
+    for(let i=0;i<frames;i++)data[i]=(Math.random()*2-1)*(1-i/frames);
+    const source=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),level=audioCtx.createGain(),start=audioCtx.currentTime+delay;
+    source.buffer=buffer;filter.type='bandpass';filter.frequency.value=frequency;level.gain.value=gain;source.connect(filter);filter.connect(level);level.connect(constructionAudio.master);source.start(start);
+  }
+  function scheduleConstructionSounds(){
+    if(!constructionAudio)return;
+    const field=constructionAudio.world,pattern=Math.random();
+    if(field==='spark'){
+      constructionTone({frequency:pattern<.5?740:980,length:.13,gain:.035,type:'sine'});constructionTone({frequency:1240,length:.08,gain:.02,type:'sine',delay:.18});
+    }else if(field==='forces'){
+      constructionTone({frequency:120,length:.08,gain:.06,type:'square',slide:72});constructionTone({frequency:95,length:.07,gain:.045,type:'square',delay:.17});fieldNoise({length:.12,gain:.014,frequency:260});
+    }else if(field==='bridges'){
+      fieldNoise({length:.65,gain:.014,frequency:850});constructionTone({frequency:pattern<.5?294:330,length:.22,gain:.025,type:'sine',delay:.2});
+    }else if(field==='battle'){
+      if(pattern<.58){constructionTone({frequency:780,length:.1,gain:.07,type:'square',slide:190});constructionTone({frequency:620,length:.08,gain:.05,type:'square',delay:.13,slide:170});}else{constructionTone({frequency:880,length:.16,gain:.055,type:'sine'});constructionTone({frequency:880,length:.16,gain:.055,type:'sine',delay:.3});}
+    }else if(field==='invent'){
+      constructionTone({frequency:523,length:.12,gain:.03,type:'triangle'});constructionTone({frequency:659,length:.12,gain:.028,type:'triangle',delay:.13});constructionTone({frequency:784,length:.2,gain:.025,type:'triangle',delay:.26});
+    }else if(field==='prototype'){
+      constructionTone({frequency:330,length:.45,gain:.02,type:'sine',slide:880});constructionTone({frequency:1050,length:.05,gain:.022,type:'sine',delay:.52});fieldNoise({length:.18,gain:.009,frequency:1200,delay:.25});
+    }else if(field==='expo'){
+      constructionTone({frequency:196,length:.2,gain:.03,type:'triangle'});constructionTone({frequency:294,length:.18,gain:.03,type:'triangle',delay:.22});constructionTone({frequency:392,length:.35,gain:.035,type:'triangle',delay:.44});fieldNoise({length:.55,gain:.014,frequency:130,delay:.75});
+    }
+    constructionTimer=setTimeout(scheduleConstructionSounds,1800+Math.random()*2400);
+  }
+  function updateConstructionSoundButton(){
+    const world=worldFor(activeSoundWorld)||WORLDS[3],playing=Boolean(constructionAudio),status=$("#siteSoundStatus");
+    [["#siteSoundBtn",'ENGINEERING SOUNDS'],["#lessonSoundBtn",'WEEK SOUNDS']].forEach(([selector,fallback])=>{const button=$(selector);if(!button)return;button.setAttribute('aria-pressed',String(playing));button.disabled=!settings.sound;button.innerHTML=playing?`<span aria-hidden="true">■</span> STOP ${world.soundName}`:`<span aria-hidden="true">▶</span> ${world.soundName||fallback}`;});
+    if(status)status.textContent=!settings.sound?'Sound is off in Access Controls.':playing?`Playing ${world.soundName.toLowerCase()}: ${world.soundDetail}.`:`Optional ${world.soundName.toLowerCase()} soundscape: ${world.soundDetail}.`;
+  }
+  async function startConstructionAmbience(worldId=activeSoundWorld){
+    if(constructionAudio||!settings.sound)return;
+    try{
+      const AudioEngine=window.AudioContext||window.webkitAudioContext;if(!AudioEngine)throw new Error('Web Audio is unavailable');
+      audioCtx=audioCtx||new AudioEngine();if(audioCtx.state==='suspended')await audioCtx.resume();
+      activeSoundWorld=worldFor(worldId)?worldId:'battle';const profile=fieldSoundProfiles[activeSoundWorld];
+      const master=audioCtx.createGain(),rumble=audioCtx.createOscillator(),filter=audioCtx.createBiquadFilter(),rumbleGain=audioCtx.createGain();
+      master.gain.value=.78;filter.type='lowpass';filter.frequency.value=profile.filter;rumble.type=profile.wave;rumble.frequency.value=profile.base;rumbleGain.gain.value=profile.gain;
+      rumble.connect(filter);filter.connect(rumbleGain);rumbleGain.connect(master);master.connect(audioCtx.destination);rumble.start();
+      constructionAudio={master,rumble,world:activeSoundWorld};
+      scheduleConstructionSounds();updateConstructionSoundButton();announce(`${worldFor(activeSoundWorld).soundName} soundscape started.`);
+    }catch(error){stopConstructionAmbience();announce('Construction sounds could not start. Check the browser tab volume and try again.');}
+  }
+  function stopConstructionAmbience(){
+    if(constructionTimer){clearTimeout(constructionTimer);constructionTimer=null;}
+    if(constructionAudio){try{constructionAudio.rumble.stop();constructionAudio.master.disconnect();}catch(error){}constructionAudio=null;}
+    updateConstructionSoundButton();
+  }
+  async function toggleConstructionAmbience(){if(constructionAudio){const label=worldFor(activeSoundWorld)?.soundName||'Engineering';stopConstructionAmbience();announce(`${label} soundscape stopped.`);}else await startConstructionAmbience();}
   function celebrate(mode="regular"){
     if(settings.reducedMotion)return;const layer=$("#confettiLayer"),timerFinish=mode==="timer",colors=timerFinish?["#ffd400","#171717","#ff7a00","#fffdf2","#43c7e5"]:["#ff6a00","#ffd400","#43c7e5","#f5a000","#9dde45"],count=timerFinish?110:40;
     for(let i=0;i<count;i++){const p=document.createElement("i");p.className=`confetti${timerFinish?' timer-confetti':''}`;p.style.setProperty("--x",`${Math.random()*100}%`);p.style.setProperty("--c",colors[i%colors.length]);p.style.setProperty("--r",`${Math.random()*180-90}deg`);p.style.animationDelay=`${Math.random()*(timerFinish?.8:.45)}s`;layer.appendChild(p);setTimeout(()=>p.remove(),timerFinish?3600:2200);}
@@ -25,23 +87,34 @@
   const gameApi={sound,celebrate,announce};
 
   function showScreen(id){if(id!=='#lessonScreen')window.GameLabGames.reset();$$('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');window.scrollTo({top:0,behavior:settings.reducedMotion?'auto':'smooth'});}
-  function applyWorld(id){const w=worldFor(id)||WORLDS[0];document.documentElement.style.setProperty('--world',w.color);document.documentElement.style.setProperty('--world-soft',w.soft);}
+  function fieldSceneHTML(w,compact=false){
+    if(!w)return `<div class="field-scene-copy"><span>SEVEN ENGINEERING ZONES</span><strong>Pick a field. Enter its world.</strong><small>Each zone moves, sounds, and behaves like the engineers working inside it.</small></div><div class="field-machines all-fields" aria-hidden="true">${WORLDS.map(x=>`<i>${x.icon}</i>`).join('')}</div>`;
+    const icons=w.scene.split('|');
+    return `<div class="field-scene-copy"><span>${w.dates} • ${w.field}</span><strong>${w.name}</strong><small>${compact?w.tagline:`Sound lab: ${w.soundDetail}.`}</small></div><div class="field-machines field-${w.id}" aria-hidden="true">${icons.map((icon,i)=>`<i style="--i:${i}">${icon}</i>`).join('')}<b></b></div>`;
+  }
+  function renderFieldScenes(w){const mapScene=$("#mapFieldScene"),lessonScene=$("#lessonFieldScene");if(mapScene)mapScene.innerHTML=fieldSceneHTML(w);if(lessonScene&&w)lessonScene.innerHTML=fieldSceneHTML(w,true);}
+  function applyWorld(id){
+    const w=worldFor(id)||WORLDS[0],wasPlaying=Boolean(constructionAudio),changed=activeSoundWorld!==w.id;
+    document.documentElement.style.setProperty('--world',w.color);document.documentElement.style.setProperty('--world-soft',w.soft);document.body.dataset.field=w.id;activeSoundWorld=w.id;renderFieldScenes(w);
+    if(changed&&wasPlaying){stopConstructionAmbience();startConstructionAmbience(w.id);}else updateConstructionSoundButton();
+  }
 
   function renderWorldPreview(){
-    $("#worldPreview").innerHTML=WORLDS.map((w,i)=>`<button class="world-chip" data-world="${w.id}" style="--chip:${w.soft}"><span class="world-number">WORLD ${String(i+1).padStart(2,'0')} • ${w.dates}</span><span class="world-icon">${w.icon}</span><strong>${w.name}</strong><small>${w.tagline}</small></button>`).join('');
+    $("#worldPreview").innerHTML=WORLDS.map((w,i)=>`<button class="world-chip field-chip-${w.id}" data-world="${w.id}" style="--chip:${w.soft}"><span class="world-number">ZONE ${String(i+1).padStart(2,'0')} • ${w.dates}</span><span class="world-icon">${w.icon}</span><strong>${w.name}</strong><em>${w.field}</em><small>${w.tagline}</small></button>`).join('');
     $$("[data-world]").forEach(b=>b.addEventListener('click',()=>openMap(b.dataset.world)));
   }
   function renderWorldTabs(){
     $("#worldTabs").innerHTML=`<button class="world-tab" data-tab="all" role="tab">ALL DAYS</button>`+WORLDS.map(w=>`<button class="world-tab" data-tab="${w.id}" role="tab">${w.icon} ${w.name}</button>`).join('');
-    $$("[data-tab]").forEach(b=>b.addEventListener('click',()=>{activeWorld=b.dataset.tab;renderMap();}));
+    $$("[data-tab]").forEach(b=>b.addEventListener('click',()=>{activeWorld=b.dataset.tab;if(activeWorld!=='all')applyWorld(activeWorld);else{document.body.dataset.field='all';renderFieldScenes(null);}renderMap();}));
   }
   function renderMap(){
     $$("[data-tab]").forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===activeWorld)));
+    renderFieldScenes(activeWorld==='all'?null:worldFor(activeWorld));
     const days=LESSONS.map((d,i)=>({d,i})).filter(x=>activeWorld==='all'||x.d.world===activeWorld);
     $("#dayGrid").innerHTML=days.map(({d,i})=>{const w=worldFor(d.world);return `<button class="day-card" data-day="${i}" style="--world:${w.color};--world-soft:${w.soft}"><span class="day-number">DAY ${String(i+1).padStart(2,'0')} • ${w.icon} ${w.name.toUpperCase()}</span><span class="date">${d.date}</span><strong>${d.topic}</strong><p>${d.subtitle}</p><span class="game-tag">▶ ${d.game.title}</span></button>`;}).join('');
     $$("[data-day]").forEach(b=>b.addEventListener('click',()=>openLesson(Number(b.dataset.day))));
   }
-  function openMap(world='all'){activeWorld=world;renderMap();showScreen('#mapScreen');}
+  function openMap(world='all'){activeWorld=world;if(world!=='all')applyWorld(world);else{document.body.dataset.field='all';renderFieldScenes(null);}renderMap();showScreen('#mapScreen');}
 
   function todayIndex(){const now=new Date();const mon=now.getUTCMonth()===10?'NOV':now.getUTCMonth()===11?'DEC':'';const target=`${mon} ${now.getUTCDate()}`;const i=LESSONS.findIndex(l=>l.date.includes(target));return i>=0?i:0;}
   function openLesson(i){lessonIndex=i;sectionIndex=0;applyWorld(currentLesson().world);renderLesson();showScreen('#lessonScreen');}
@@ -196,9 +269,9 @@
 
   function applySettings(){
     document.body.classList.toggle('large-text',settings.largeText);document.body.classList.toggle('high-contrast',settings.highContrast);document.body.classList.toggle('reduced-motion',settings.reducedMotion);
-    $$('.toggle-control').forEach(b=>b.setAttribute('aria-pressed',String(settings[b.dataset.setting])));localStorage.setItem('gameLabSettings',JSON.stringify(settings));
+    $$('.toggle-control').forEach(b=>b.setAttribute('aria-pressed',String(settings[b.dataset.setting])));updateConstructionSoundButton();localStorage.setItem('gameLabSettings',JSON.stringify(settings));
   }
-  function toggleSetting(key){settings[key]=!settings[key];applySettings();sound('click');}
+  function toggleSetting(key){settings[key]=!settings[key];if(key==='sound'&&!settings.sound)stopConstructionAmbience();applySettings();sound('click');}
   function togglePresentation(){document.body.classList.toggle('presentation');if(document.body.classList.contains('presentation')){document.documentElement.requestFullscreen?.().catch(()=>{});}else if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});}}
 
   function formatTime(sec){return `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;}
@@ -210,15 +283,16 @@
   function resetTimer(){pauseTimer();timerSeconds=timerInitial;$("#timerTitle").textContent='Time to make something happen.';$("#timerDisplay").classList.remove('timer-done');renderTimer();}
 
   function bind(){
-    $("#homeBtn").addEventListener('click',()=>showScreen('#homeScreen'));$("#enterLabBtn").addEventListener('click',()=>openMap('all'));$("#todayBtn").addEventListener('click',()=>openLesson(todayIndex()));$("#mapHomeBtn").addEventListener('click',()=>showScreen('#homeScreen'));$("#backToMapBtn").addEventListener('click',()=>openMap(currentLesson().world));
+    $("#homeBtn").addEventListener('click',()=>{applyWorld('battle');showScreen('#homeScreen');});$("#enterLabBtn").addEventListener('click',()=>openMap('all'));$("#todayBtn").addEventListener('click',()=>openLesson(todayIndex()));$("#siteSoundBtn").addEventListener('click',toggleConstructionAmbience);$("#lessonSoundBtn").addEventListener('click',toggleConstructionAmbience);$("#mapHomeBtn").addEventListener('click',()=>{applyWorld('battle');showScreen('#homeScreen');});$("#backToMapBtn").addEventListener('click',()=>openMap(currentLesson().world));
     $("#nextSectionBtn").addEventListener('click',nextSection);$("#prevSectionBtn").addEventListener('click',prevSection);$("#resetGameBtn").addEventListener('click',()=>{const key=lessonSections()[sectionIndex].key;if(key==='game')window.GameLabGames.render(currentLesson().game,$("#gameMount"),gameApi);if(key==='hardgame')window.GameLabGames.render(currentLesson().hardGame,$("#gameMount"),gameApi);});
     $("#teacherBtn").addEventListener('click',()=>openDrawer('#teacherDrawer'));$("#accessBtn").addEventListener('click',()=>openDrawer('#accessDrawer'));$("#presentBtn").addEventListener('click',togglePresentation);$("#drawerScrim").addEventListener('click',closeDrawers);$$('.close-drawer').forEach(b=>b.addEventListener('click',closeDrawers));$$('.toggle-control').forEach(b=>b.addEventListener('click',()=>toggleSetting(b.dataset.setting)));
     $("#timerBtn").addEventListener('click',openTimer);$("#timerCloseBtn").addEventListener('click',closeTimer);$("#timerStartBtn").addEventListener('click',()=>timerHandle?pauseTimer():startTimer());$("#timerResetBtn").addEventListener('click',resetTimer);$$('[data-minutes]').forEach(b=>b.addEventListener('click',()=>{timerInitial=timerSeconds=Number(b.dataset.minutes)*60;resetTimer();}));
     document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key==='Escape'){closeDrawers();closeTimer();}else if(e.key==='ArrowRight'&&$('#lessonScreen').classList.contains('active'))nextSection();else if(e.key==='ArrowLeft'&&$('#lessonScreen').classList.contains('active'))prevSection();else if(e.key.toLowerCase()==='t')openDrawer('#teacherDrawer');else if(e.key.toLowerCase()==='a')openDrawer('#accessDrawer');else if(e.key.toLowerCase()==='f')togglePresentation();else if(e.key.toLowerCase()==='r'){const key=lessonSections()[sectionIndex].key;if(key==='game')window.GameLabGames.render(currentLesson().game,$("#gameMount"),gameApi);if(key==='hardgame')window.GameLabGames.render(currentLesson().hardGame,$("#gameMount"),gameApi);}});
     document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('presentation');});
+    window.addEventListener('beforeunload',stopConstructionAmbience);
   }
   window.GameLabCode={formatCodeForDisplay,codeDemoHTML};
-  function init(){renderWorldPreview();renderWorldTabs();renderMap();applySettings();applyWorld('arcade');renderTeacher();bind();renderTimer();}
+  function init(){renderWorldPreview();renderWorldTabs();renderMap();applySettings();applyWorld('battle');renderTeacher();bind();renderTimer();}
   document.addEventListener('DOMContentLoaded',init);
 })();
 
