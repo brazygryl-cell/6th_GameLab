@@ -192,3 +192,25 @@ body[data-field=forces] .field-scene{background-color:#30284b}body[data-field=br
 .lesson-stage{border-radius:8px;box-shadow:0 5px 0 #172733;border-top:8px solid var(--world);background:#fff}.lesson-stage:before,.lesson-stage:after{pointer-events:none}.lesson-field-scene .field-scene-copy strong{font-size:clamp(1.4rem,3vw,2.4rem)}
 @media(max-width:950px){.hero{grid-template-columns:minmax(0,1fr)}}@media(max-width:650px){body[data-field] .field-scene{grid-template-columns:minmax(0,1fr)}.console-readouts{grid-template-columns:1fr}.hero h1{font-size:clamp(2.3rem,10vw,3.6rem)}}
 @media(prefers-reduced-motion:reduce){.engineering-console *,.field-machines *{animation:none!important}}.reduced-motion .engineering-console *{animation:none!important}
+
+
+/* Mission briefing: seven distinct technical displays, readable instructional sheets */
+.mission-visual{min-width:0;margin:12px;padding:10px;border:1px solid #91b6c7;background:#0c1721;color:#8de8ff;box-shadow:inset 0 0 25px #0008;overflow:hidden}
+.mission-visual svg{display:block;width:100%;max-height:190px;background-image:linear-gradient(#547b8c33 1px,transparent 1px),linear-gradient(90deg,#547b8c33 1px,transparent 1px);background-size:18px 18px}
+.mission-camera,.mission-status,.mission-directory{font:700 .75rem/1.5 monospace;letter-spacing:.08em;padding:6px;color:#ffdf70;overflow-wrap:anywhere}.mission-status{margin-top:12px;border-top:1px solid #ffffff44}.mission-directory{padding:25px}
+.mission-spin{animation:missionSpin 9s linear infinite}.mission-flow{animation:missionFlow 2s linear infinite}.mission-lift{animation:missionLift 4s ease-in-out infinite}.mission-pulse{animation:sensorSim 2s infinite}
+@keyframes missionSpin{to{transform:rotate(360deg)}}@keyframes missionFlow{to{stroke-dashoffset:-56}}@keyframes missionLift{50%{transform:translateY(38px)}}
+body[data-field=forces] .mission-visual{color:#c5b6ff}body[data-field=battle] .mission-visual{color:#ffca28}body[data-field=invent] .mission-visual{color:#ffb6dc}body[data-field=prototype] .mission-visual{color:#6ee7b7}body[data-field=expo] .mission-visual{color:#ffdf70}
+#lessonScreen .lesson-topline{background:#15232e;padding:14px;border-radius:8px;border-bottom:4px solid var(--world);gap:12px;flex-wrap:wrap}#lessonScreen .lesson-identity{color:#fff!important}#lessonScreen .lesson-identity span{color:#c8e0ed}#lessonScreen .lesson-identity strong{color:#fff}
+#lessonScreen .progress-track{display:flex;flex-wrap:wrap;gap:7px;padding:12px;background:#172733;border-radius:8px;margin:12px 0}
+#lessonScreen .progress-step{flex:1 1 105px;min-width:0;white-space:normal;background:#243b4a;color:#fff;border:1px solid #8197a4;border-radius:5px;box-shadow:none;padding:10px 6px}
+#lessonScreen .progress-step.active{background:#ffca28;color:#111;border-color:#ffca28}#lessonScreen .progress-step.complete{background:#18584b;color:#fff}
+#lessonScreen .lesson-stage{padding:clamp(18px,3vw,42px);border:1px solid #81929d;border-top:7px solid var(--world);overflow:visible;min-width:0}
+#lessonScreen .lesson-stage:before{content:attr(data-mission);display:block;position:static;width:auto;height:auto;border:0;border-radius:0;opacity:1;animation:none;transform:none;background:#172733;color:#fff;font:700 .75rem/1.5 monospace;padding:10px;margin:0 0 18px;letter-spacing:.06em}
+#lessonScreen .lesson-stage:after,#lessonScreen .stage-decoration{display:none}
+#lessonScreen .section-label{background:#172733;color:#fff;border:0;border-radius:4px;padding:8px 12px;display:inline-block}
+#lessonScreen #lessonTitle{color:#15232e;line-height:1.15;overflow-wrap:anywhere}
+#lessonScreen .lesson-content{min-width:0;overflow-wrap:break-word}#lessonScreen .lesson-content pre{max-width:100%;overflow:auto}
+#lessonScreen .lesson-nav{background:#172733;padding:12px;border-radius:8px;gap:10px;flex-wrap:wrap}#lessonScreen .section-count{color:#fff}#lessonScreen .lesson-nav button{color:#15232e}
+@media(max-width:650px){.mission-visual svg{max-height:150px}#lessonScreen .progress-step{flex-basis:90px}}
+@media(prefers-reduced-motion:reduce){.mission-visual *{animation:none!important}}.reduced-motion .mission-visual *{animation:none!important}
