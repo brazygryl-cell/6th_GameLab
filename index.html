@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171717">
   <title>Engineering Design Lab — Build Boldly</title>
-  <link rel="stylesheet" href="styles.css?v=field-zones-5">
+  <link rel="stylesheet" href="styles.css?v=industrial-6">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to lesson</a>
@@ -41,30 +41,24 @@
             <span>IMAGINE IT</span><span>BUILD IT</span><span>BREAK IT BETTER</span>
           </div>
         </div>
-        <div class="pixel-stage engineering-city" aria-label="Animated engineering city with a bridge, moving cars, skyscrapers, and a crane">
-          <div class="city-sun" aria-hidden="true"></div>
-          <div class="city-cloud cloud-one" aria-hidden="true">☁</div>
-          <div class="city-cloud cloud-two" aria-hidden="true">☁</div>
-          <div class="city-wind wind-one" aria-hidden="true"><i></i><i></i><i></i></div>
-          <div class="city-wind wind-two" aria-hidden="true"><i></i><i></i></div>
-          <div class="wind-turbine" aria-hidden="true"><i class="turbine-pole"></i><i class="turbine-blades">✣</i></div>
-          <div class="crane" aria-hidden="true"><i class="crane-mast"></i><i class="crane-arm"></i><i class="crane-cable"></i><i class="crane-load">▦</i></div>
-          <div class="skyline" aria-hidden="true">
-            <i class="building building-one"><b></b><b></b><b></b><b></b></i>
-            <i class="building building-two"><b></b><b></b><b></b><b></b><b></b><b></b></i>
-            <i class="building building-three"><b></b><b></b><b></b><b></b></i>
-            <i class="building building-four"><b></b><b></b><b></b><b></b><b></b><b></b></i>
-            <i class="building building-five"><b></b><b></b><b></b><b></b></i>
-          </div>
-          <div class="city-bridge" aria-hidden="true">
-            <i class="bridge-tower tower-left"></i><i class="bridge-tower tower-right"></i>
-            <i class="bridge-cable cable-left"></i><i class="bridge-cable cable-right"></i>
-            <i class="bridge-road"></i><i class="bridge-water"></i>
-            <span class="city-car car-one">🚗</span><span class="city-car car-two">🚕</span><span class="city-car car-three">🚌</span>
-          </div>
-          <div class="city-badge" aria-hidden="true"><span>⚠</span><strong>DESIGN ZONE</strong><small>Hard hats for your brain</small></div>
-          <div class="speech-bubble"><strong>RIVET SAYS:</strong><br>If it failed, congratulations—you collected data.</div>
-        </div>
+<div class="engineering-console">
+<div class="console-head"><span>● LIVE SIMULATION / SITE 06</span><span>CAM 01 · CIVIL</span></div>
+<svg class="site-schematic" viewBox="0 0 600 390" role="img" aria-label="Animated bridge engineering blueprint with crane, traffic, flowing water and load sensors">
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#254252" stroke-width="1"/></pattern><pattern id="hazard" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="16" fill="#ffca28"/></pattern></defs>
+<rect width="600" height="390" fill="#101c28"/><rect width="600" height="390" fill="url(#grid)"/>
+<g fill="none" stroke="#527a8b" stroke-width="2"><path d="M24 240V150H70V240M80 240V110H135V240M150 240V170H190V240M430 240V135H480V240M490 240V90H560V240"/><path d="M90 125H125M90 145H125M90 165H125M500 110H550M500 130H550M500 150H550M500 170H550"/></g>
+<g stroke="#ffca28" fill="none" stroke-width="3"><path d="M55 230V45H290L55 70M55 45L75 230M55 80L75 105L55 130L75 155L55 180L75 205"/><path d="M55 45L85 70L115 45L145 70L175 45L205 70L235 45L265 70L290 45"/></g>
+<g class="console-hoist" stroke="#ffca28" stroke-width="2"><path d="M235 48V115" fill="none"/><rect x="218" y="115" width="34" height="19" fill="url(#hazard)"/></g>
+<g stroke="#8ee7ff" fill="none" stroke-width="3"><path d="M120 275V140H140V275M460 275V140H480V275"/><path d="M0 240Q70 215 130 140Q300 315 470 140Q530 215 600 240"/><path d="M165 175V240M205 205V240M245 224V240M300 232V240M355 224V240M395 205V240M435 175V240"/></g>
+<rect x="0" y="240" width="600" height="24" fill="#344b59" stroke="#8ee7ff"/><path d="M0 252H600" stroke="#ffca28" stroke-dasharray="18 12"/>
+<g class="console-traffic"><rect x="0" y="229" width="36" height="13" rx="2" fill="#ffca28"/><path d="M7 229L13 220H26L32 229" fill="#ffca28"/><circle cx="8" cy="242" r="4" fill="#111"/><circle cx="28" cy="242" r="4" fill="#111"/></g>
+<g class="console-water" stroke="#39c5ee" fill="none" opacity=".7"><path d="M-60 300Q-45 290 -30 300T0 300T30 300T60 300T90 300T120 300T150 300T180 300T210 300T240 300T270 300T300 300T330 300T360 300T390 300T420 300T450 300T480 300T510 300T540 300T570 300T600 300T630 300T660 300"/><path d="M-60 325H660M-60 350H660" stroke-dasharray="30 15"/></g>
+<g fill="#ffca28" font-family="monospace" font-size="12"><text x="18" y="24">STRUCTURAL MONITOR / SIM</text><text x="18" y="378">LOAD PATH → DECK → TOWERS → FOUNDATION</text></g>
+<g class="console-sensor" fill="#ffca28"><circle cx="130" cy="240" r="5"/><circle cx="300" cy="240" r="5"/><circle cx="470" cy="240" r="5"/></g>
+<g transform="translate(520 52)" stroke="#a5eaff" fill="none"><path d="M0 0V110" stroke-width="3"/><g class="console-rotor"><path d="M0 0L0 -32M0 0L28 16M0 0L-28 16" stroke-width="5"/><circle r="4" fill="#ffca28"/></g></g>
+</svg>
+<div class="console-readouts"><div><small>LOAD TEST</small><strong>SIM ACTIVE</strong><i></i></div><div><small>WIND SENSOR</small><strong>ONLINE</strong><i></i></div><div><small>CREW STATUS</small><strong>READY</strong><i></i></div></div>
+<div class="console-log"><span>FIELD NOTE 006</span> Failure is evidence. Inspect → test → redesign.</div></div>
       </div>
 
       <section class="unit-dashboard" aria-label="Engineering unit at a glance">
