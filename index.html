@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171717">
   <title>Engineering Design Lab — Build Boldly</title>
-  <link rel="stylesheet" href="styles.css?v=design-zone-2">
+  <link rel="stylesheet" href="styles.css?v=field-zones-5">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to lesson</a>
@@ -34,7 +34,9 @@
           <div class="hero-actions">
             <button class="primary-btn" id="enterLabBtn">START BUILDING <span>→</span></button>
             <button class="secondary-btn" id="todayBtn">OPEN TODAY’S LESSON</button>
+            <button class="secondary-btn soundscape-btn" id="siteSoundBtn" type="button" aria-pressed="false"><span aria-hidden="true">▶</span> ENGINEERING SOUNDS</button>
           </div>
+          <p class="soundscape-status" id="siteSoundStatus">Optional soundscape: machinery, hammering, and safety beeps.</p>
           <div class="promise-row" aria-label="Game Lab promises">
             <span>IMAGINE IT</span><span>BUILD IT</span><span>BREAK IT BETTER</span>
           </div>
@@ -80,6 +82,7 @@
         <div><p class="eyebrow">CHOOSE A CHALLENGE</p><h2 id="mapTitle">The Build Map</h2><p>Every stop adds evidence, skills, and a new reason to say “what if?”</p></div>
         <button class="secondary-btn" id="mapHomeBtn">← HOME</button>
       </div>
+      <section class="field-scene" id="mapFieldScene" aria-live="polite"></section>
       <div class="world-tabs" id="worldTabs" role="tablist" aria-label="Unit worlds"></div>
       <div class="day-grid" id="dayGrid"></div>
     </section>
@@ -88,8 +91,10 @@
       <div class="lesson-topline">
         <button class="secondary-btn compact" id="backToMapBtn">← BUILD MAP</button>
         <div class="lesson-identity"><span id="lessonDate"></span><strong id="lessonTopic"></strong></div>
-        <div class="lesson-tools"><button id="timerBtn">◷ 3:00</button><button id="resetGameBtn">↻ Reset Game</button></div>
+        <div class="lesson-tools"><button class="field-sound-btn" id="lessonSoundBtn" type="button" aria-pressed="false">♪ WEEK SOUNDS</button><button id="timerBtn">◷ 3:00</button><button id="resetGameBtn">↻ Reset Game</button></div>
       </div>
+
+      <section class="field-scene lesson-field-scene" id="lessonFieldScene" aria-live="polite"></section>
 
       <div class="progress-track" id="progressTrack" aria-label="Lesson sections"></div>
 
@@ -121,7 +126,7 @@
       <button class="toggle-control" data-setting="largeText" aria-pressed="false"><span>AA</span><strong>Large text</strong><small>Increase lesson text size</small></button>
       <button class="toggle-control" data-setting="highContrast" aria-pressed="false"><span>◐</span><strong>High contrast</strong><small>Sharper colors and borders</small></button>
       <button class="toggle-control" data-setting="reducedMotion" aria-pressed="false"><span>≈</span><strong>Reduced motion</strong><small>Stop decorative movement</small></button>
-      <button class="toggle-control" data-setting="sound" aria-pressed="true"><span>♪</span><strong>Sound</strong><small>Game feedback sounds</small></button>
+      <button class="toggle-control" data-setting="sound" aria-pressed="true"><span>♪</span><strong>Sound</strong><small>Game feedback + seven field soundscapes</small></button>
     </div>
     <div class="access-note"><strong>Every example also works with a keyboard.</strong><p>Use Tab to reach controls and Enter or Space to activate them. Game instructions never rely on color alone.</p></div>
   </aside>
@@ -134,6 +139,6 @@
   <div class="live-region" id="liveRegion" aria-live="polite"></div>
   <script src="engineering-data.js"></script>
   <script src="engineering-games.js"></script>
-  <script src="app.js?v=design-zone-2"></script>
+  <script src="app.js?v=field-zones-5"></script>
 </body>
 </html>
