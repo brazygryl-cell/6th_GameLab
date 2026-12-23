@@ -23,14 +23,14 @@
     }catch(e){}
   }
   function constructionTone({frequency=220,length=.12,gain=.03,type='square',delay=0,slide=null}={}){
-    if(!audioCtx||!constructionAudio)return;
+    if(!audioCtx||!constructionAudio?.master)return;
     const start=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();
     o.type=type;o.frequency.setValueAtTime(frequency,start);if(slide)o.frequency.exponentialRampToValueAtTime(slide,start+length);
     g.gain.setValueAtTime(.001,start);g.gain.exponentialRampToValueAtTime(gain,start+.015);g.gain.exponentialRampToValueAtTime(.001,start+length);
     o.connect(g);g.connect(constructionAudio.master);o.start(start);o.stop(start+length+.03);
   }
   function fieldNoise({length=.2,gain=.018,frequency=500,delay=0}={}){
-    if(!audioCtx||!constructionAudio)return;
+    if(!audioCtx||!constructionAudio?.master)return;
     const frames=Math.max(1,Math.floor(audioCtx.sampleRate*length)),buffer=audioCtx.createBuffer(1,frames,audioCtx.sampleRate),data=buffer.getChannelData(0);
     for(let i=0;i<frames;i++)data[i]=(Math.random()*2-1)*(1-i/frames);
     const source=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),level=audioCtx.createGain(),start=audioCtx.currentTime+delay;
@@ -55,22 +55,24 @@
     [["#siteSoundBtn",'ENGINEERING SOUNDS'],["#lessonSoundBtn",'WEEK SOUNDS']].forEach(([selector,fallback])=>{const button=$(selector);if(!button)return;button.setAttribute('aria-pressed',String(playing));button.disabled=!settings.sound;button.innerHTML=playing?`<span aria-hidden="true">■</span> STOP ${world.soundName}`:`<span aria-hidden="true">▶</span> ${world.soundName||fallback}`;});
     if(status)status.textContent=!settings.sound?'Sound is off in Access Controls.':playing?`Playing ${world.soundName.toLowerCase()}: ${world.soundDetail}.`:`Optional ${world.soundName.toLowerCase()} soundscape: ${world.soundDetail}.`;
   }
+  const recordedSounds={home:['homepage'],spark:['aircraft'],forces:['industrial','Industrial'],bridges:['cars_passing','homepage'],battle:['jackhammers','power_tools','homepage'],invent:['power_tools'],prototype:['labs','prototype'],expo:['rocket']};
   async function startConstructionAmbience(worldId=activeSoundWorld){
     if(constructionAudio||!settings.sound)return;
-    try{
-      const AudioEngine=window.AudioContext||window.webkitAudioContext;if(!AudioEngine)throw new Error('Web Audio is unavailable');
-      audioCtx=audioCtx||new AudioEngine();if(audioCtx.state==='suspended')await audioCtx.resume();
-      activeSoundWorld=worldFor(worldId)?worldId:'battle';const profile=fieldSoundProfiles[activeSoundWorld];
-      const master=audioCtx.createGain(),rumble=audioCtx.createOscillator(),filter=audioCtx.createBiquadFilter(),rumbleGain=audioCtx.createGain();
-      master.gain.value=1.15;filter.type='lowpass';filter.frequency.value=profile.filter;rumble.type=profile.wave;rumble.frequency.value=profile.base;rumbleGain.gain.value=profile.gain*1.8;
-      rumble.connect(filter);filter.connect(rumbleGain);rumbleGain.connect(master);master.connect(audioCtx.destination);rumble.start();
-      constructionAudio={master,rumble,world:activeSoundWorld};
-      constructionTone({frequency:660,length:.16,gain:.09,type:'triangle'});fieldNoise({length:.45,gain:.045,frequency:700,delay:.18});scheduleConstructionSounds();updateConstructionSoundButton();announce(`${worldFor(activeSoundWorld).soundName} soundscape started.`);
-    }catch(error){stopConstructionAmbience();announce('Construction sounds could not start. Check the browser tab volume and try again.');}
+    const key=worldId==='home'||($('#homeScreen')?.classList.contains('active')&&worldId===activeSoundWorld)?'home':worldId;
+    const names=recordedSounds[key]||recordedSounds.home;
+    const audio=new Audio();audio.loop=true;audio.volume=.45;
+    const session={audio,world:key};constructionAudio=session;
+    const paths=[...names,...(names.includes('homepage')?[]:['homepage'])].flatMap(n=>['mp3','wav','flac','aiff','aif'].map(ext=>'sounds/'+n+'.'+ext));
+    for(const path of paths){
+      if(constructionAudio!==session)return;
+      audio.src=path;
+      try{await audio.play();if(constructionAudio!==session){audio.pause();return;}updateConstructionSoundButton();announce('Recorded engineering ambience playing.');return;}catch(error){if(error.name==='NotAllowedError')break;}
+    }
+    if(constructionAudio===session){stopConstructionAmbience();announce('Recorded sound unavailable. Check the sounds folder or click the sound button again.');}
   }
   function stopConstructionAmbience(){
     if(constructionTimer){clearTimeout(constructionTimer);constructionTimer=null;}
-    if(constructionAudio){try{constructionAudio.rumble.stop();constructionAudio.master.disconnect();}catch(error){}constructionAudio=null;}
+    if(constructionAudio){constructionAudio.audio?.pause();constructionAudio=null;}
     updateConstructionSoundButton();
   }
   async function toggleConstructionAmbience(){if(constructionAudio){const label=worldFor(activeSoundWorld)?.soundName||'Engineering';stopConstructionAmbience();announce(`${label} soundscape stopped.`);}else await startConstructionAmbience();}
@@ -80,7 +82,7 @@
   }
   const gameApi={sound,celebrate,announce};
 
-  function showScreen(id){if(id!=='#lessonScreen')window.GameLabGames.reset();$$('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');window.scrollTo({top:0,behavior:settings.reducedMotion?'auto':'smooth'});}
+  function showScreen(id){if(id!=='#lessonScreen')window.GameLabGames.reset();$$('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');if(constructionAudio){const key=id==='#homeScreen'?'home':activeSoundWorld;if(constructionAudio.world!==key){stopConstructionAmbience();startConstructionAmbience(key);}}window.scrollTo({top:0,behavior:settings.reducedMotion?'auto':'smooth'});}
   function fieldSceneHTML(w,compact=false){
     if(!w)return '<div class="field-scene-copy"><span>SEVEN ENGINEERING ZONES</span><strong>Pick a field. Enter its world.</strong><small>Choose your next adventure below.</small></div><div class="zone-sign">BUILD • TEST • REDESIGN</div>';
     const scenes={
