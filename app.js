@@ -88,9 +88,18 @@
 
   function showScreen(id){if(id!=='#lessonScreen')window.GameLabGames.reset();$$('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');window.scrollTo({top:0,behavior:settings.reducedMotion?'auto':'smooth'});}
   function fieldSceneHTML(w,compact=false){
-    if(!w)return `<div class="field-scene-copy"><span>SEVEN ENGINEERING ZONES</span><strong>Pick a field. Enter its world.</strong><small>Each zone moves, sounds, and behaves like the engineers working inside it.</small></div><div class="field-machines all-fields" aria-hidden="true">${WORLDS.map(x=>`<i>${x.icon}</i>`).join('')}</div>`;
-    const icons=w.scene.split('|');
-    return `<div class="field-scene-copy"><span>${w.dates} • ${w.field}</span><strong>${w.name}</strong><small>${compact?w.tagline:`Sound lab: ${w.soundDetail}.`}</small></div><div class="field-machines field-${w.id}" aria-hidden="true">${icons.map((icon,i)=>`<i style="--i:${i}">${icon}</i>`).join('')}<b></b></div>`;
+    if(!w)return '<div class="field-scene-copy"><span>OPERATIONS DIRECTORY</span><strong>Choose your assignment.</strong><small>Seven engineering divisions. Select a mission below.</small></div><div class="mission-directory">01 / RESEARCH · 02 / MECHANICS · 03 / CIVIL · 04 / STRUCTURES · 05 / DESIGN · 06 / TESTING · 07 / EXPO</div>';
+    const configs={
+      spark:['RESEARCH NETWORK','SYSTEMS ONLINE','M30 90H100L145 40H210L255 90H330M145 40V135H255V90','<circle cx="100" cy="90" r="15"/><circle cx="210" cy="40" r="15"/><circle cx="255" cy="135" r="15"/>'],
+      forces:['MACHINE SHOP','FORCE ANALYSIS','M25 90H100M260 90H335M55 75L80 90L55 105M305 75L280 90L305 105','<g class="mission-spin" style="transform-origin:180px 90px"><circle cx="180" cy="90" r="48" stroke-dasharray="12 5" stroke-width="12"/><circle cx="180" cy="90" r="23"/><path d="M180 42V138M132 90H228"/></g>'],
+      bridges:['WATERFRONT SURVEY','LOAD PATH MONITOR','M15 110H345M75 140V35H85V140M275 140V35H285V140M15 110Q45 90 80 35Q180 185 280 35Q315 90 345 110','<path class="mission-flow" d="M15 150H345M15 165H345" stroke-dasharray="18 10"/>'],
+      battle:['STRUCTURAL TEST BAY','CREW ON STANDBY','M35 150V25H250L35 50M35 25L60 150M35 50L60 75L35 100L60 125M100 150H330L215 95Z','<g class="mission-lift"><path d="M230 25V65"/><rect x="215" y="65" width="30" height="18"/></g>'],
+      invent:['DESIGN WORKSHOP','CONCEPT UNDER REVIEW','M60 30H290V150H60ZM75 45H275V135H75M100 65H250M100 115H250','<g class="mission-spin" style="transform-origin:180px 90px"><path d="M155 65H205V115H155ZM155 65L180 45L230 65V95L205 115M205 65L230 65"/></g>'],
+      prototype:['MATERIALS TEST LAB','TRIAL IN PROGRESS','M40 30H320V150H40ZM65 115H295M65 90H295M65 65H295','<path class="mission-flow" d="M65 115L100 100L135 110L170 55L205 85L240 45L295 65" stroke-dasharray="12 4"/><circle class="mission-pulse" cx="170" cy="55" r="8"/>'],
+      expo:['LAUNCH CONTROL','PRESENTATION READY','M30 150H330M65 150V125H295V150M180 15Q145 45 160 110H200Q215 45 180 15ZM160 85L140 120H160M200 85L220 120H200','<g class="mission-pulse"><path d="M170 115L180 145L190 115"/><circle cx="180" cy="62" r="12"/></g>']
+    };
+    const c=configs[w.id]||configs.spark;
+    return `<div class="field-scene-copy"><span>${w.dates} / ${w.field}</span><strong>${w.name}</strong><small>${compact?w.tagline:w.soundDetail}</small><div class="mission-status">● ${c[1]} · SIMULATION</div></div><div class="mission-visual" aria-hidden="true"><div class="mission-camera">CAM / ${c[0]}</div><svg viewBox="0 0 360 180" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="${c[2]}"/>${c[3]}</svg><div class="mission-camera">FIELD TELEMETRY // ${w.id.toUpperCase()}</div></div>`;
   }
   function renderFieldScenes(w){const mapScene=$("#mapFieldScene"),lessonScene=$("#lessonFieldScene");if(mapScene)mapScene.innerHTML=fieldSceneHTML(w);if(lessonScene&&w)lessonScene.innerHTML=fieldSceneHTML(w,true);}
   function applyWorld(id){
@@ -235,7 +244,7 @@
     $("#sectionLabel").textContent=`${s.icon} ${s.label.toUpperCase()}`;$("#lessonTitle").textContent=sectionTitles[s.key];$("#lessonContent").innerHTML=sectionHTML(s.key,l);
     const gameMount=$("#gameMount"),isGame=s.key==='game'||s.key==='hardgame';window.GameLabGames.reset();gameMount.hidden=!isGame;if(s.key==='game')window.GameLabGames.render(l.game,gameMount,gameApi);if(s.key==='hardgame')window.GameLabGames.render(l.hardGame,gameMount,gameApi);
     $("#prevSectionBtn").disabled=sectionIndex===0;$("#nextSectionBtn").textContent=sectionIndex===sections.length-1?'COMPLETE DAY ✦':'NEXT →';$("#sectionCount").textContent=`${sectionIndex+1} / ${sections.length}`;
-    $("#lessonStage").className=`lesson-stage section-${s.key}`;renderTeacher();wireCFU(l);wireCodeBuild(l);announce(`${s.label}: ${sectionTitles[s.key]}`);
+    $("#lessonStage").className=`lesson-stage section-${s.key}`;$("#lessonStage").dataset.mission=`${w.field} / DAY ${String(lessonIndex+1).padStart(2,"0")} / PHASE ${sectionIndex+1}`;renderTeacher();wireCFU(l);wireCodeBuild(l);announce(`${s.label}: ${sectionTitles[s.key]}`);
   }
   function wireCFU(l){
     $$("[data-cfu]").forEach(btn=>btn.addEventListener('click',()=>{const i=Number(btn.dataset.cfu),reveal=$("[data-cfu-reveal]");reveal.hidden=false;if(i===l.cfu.correct){reveal.textContent=`Yes. ${l.cfu.explain}`;sound('success');celebrate();}else{reveal.textContent='Not yet. Point to a word in the question that your choice does not fully address, then try again.';sound('error');}}));
